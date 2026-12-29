@@ -1,0 +1,11 @@
+{
+  "name": "korean-food-shop",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server/node.js",
+    "staff:add": "node scripts/add-staff.js",
+    "test": "node --test test/*.test.js"
+  }
+}

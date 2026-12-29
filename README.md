@@ -1,30 +1,66 @@
 # Korean food shop
 
-Online shop design for a Korean food company in Mongolia. The page is in Mongolian, with a switch to Korean and English.
+Online shop for a Korean food company in Mongolia. Buyers sign up, order, and pay by нэхэмжлэх (invoice). Staff check the bank and close each invoice on the staff page. The shop is in Mongolian, Korean and English; the staff page is in Mongolian and English.
 
-## Open it
+## Run it on your computer
 
-Download the repository and open `index.html` in a browser. There is nothing to install.
+Install [Node.js](https://nodejs.org) 22.13 or newer. Nothing else is needed. In this folder:
+
+```
+npm run staff:add -- you@example.com "Your name"
+npm start
+```
+
+The first command asks for a password for the staff page. Then open:
+
+- Shop: http://localhost:3000
+- Staff page: http://localhost:3000/staff
+
+Everything is saved in `data/shop.db`. To start again with an empty shop, stop it and delete the `data` folder. Run the tests with `npm test`.
 
 ## Files
 
 | File | What it holds |
 | --- | --- |
-| `index.html` | All the screens: home, products, product detail, basket, sign-up and sign-in, order form, payment, confirmation, order tracking, My account |
-| `shop.css` | Colors, fonts and layout |
-| `shop.js` | Products, prices, texts in three languages, basket and order steps |
-| `runtime.js` | Small helper that draws the screens and updates them. Rarely needs changing |
-| `images/` | Banner, dish and pack pictures |
+| `server/settings.js` | **Prices, delivery fee, bank account, seller name and contact. Change them here.** |
+| `public/index.html`, `shop.css`, `shop.js` | The shop: screens, look, texts in three languages |
+| `public/staff.html`, `staff.css`, `staff.js` | The staff page |
+| `public/runtime.js` | Small helper that draws the screens. Rarely needs changing |
+| `server/app.js` | Accounts, orders and closing invoices |
+| `server/node.js`, `sqlite.js` | Runs the shop on an ordinary computer or server |
+| `server/cloudflare.js`, `wrangler.jsonc` | Runs the same shop on Cloudflare |
+| `migrations/` | The database tables. To change them, add a new numbered file |
 
-To change a product, edit the list `P` near the top of `shop.js`. The price for every product is `PR`.
+To add a product, add it to `products` in `server/settings.js` and, with the same `id`, to the list `P` near the top of `public/shop.js`.
 
-## Not real yet
+## How an order moves
 
-This is the design only. Nothing is sent or saved, and reloading the page clears the basket, the account and the orders.
+`awaiting` → `paid` → `sent` → `delivered`, or `awaiting` → `cancelled`.
 
-- Sign-up and passwords are a demo. The real site needs a server that stores accounts safely.
-- Order numbers are made in the browser. The server must give each order its own number, because the client uses it to match bank transfers.
-- Payment (invoice, QPay, bank transfer), Ebarimt and sending orders to the delivery company are not connected.
-- The 25 000 ₮ price is an example. Delivery fee, bank account, phone and e-mail are blank.
-- The shop name and logo are placeholders until the client confirms them.
-- Pictures were made from the product labels. Original photos should replace them.
+- The server gives every order its own number, such as `SB-261229-001`. It is also the invoice number and the text the buyer writes on the bank transfer.
+- Staff type the amount that arrived. If it differs from the total, they must write why.
+- Closing can be undone, with a reason, until the order goes to delivery. Every step is kept with the time and the person's name.
+
+## Put it online
+
+The code is the same in both places.
+
+**An ordinary server, such as Cloud.mn.** Run `npm start` as a service behind a web server that provides HTTPS (Caddy or nginx), with `TRUST_PROXY=1`. The web server must pass on `Host`, `X-Forwarded-For` and `X-Forwarded-Proto`. Set up a daily backup of `data/`.
+
+**Cloudflare.** Needs the paid Workers plan ($5 a month): the free plan allows 10 ms of computing per request, and storing passwords safely takes longer.
+
+```
+npx wrangler d1 create korean-food-shop        # put the id it prints into wrangler.jsonc
+npx wrangler d1 migrations apply korean-food-shop --remote
+npm run -s staff:add -- you@example.com "Your name" --sql > staff.sql
+npx wrangler d1 execute korean-food-shop --remote --file staff.sql
+npx wrangler deploy
+```
+
+Delete `staff.sql` afterwards.
+
+## Not ready yet
+
+- **Placeholders:** the 25 000 ₮ price is an example. Delivery fee, bank account, phone and e-mail are blank. The shop name, logo and pictures wait for the client.
+- **QPay, Ebarimt and sending orders to the delivery company** are not connected. QPay shows as "coming soon", and staff mark delivery by hand.
+- **E-mail:** the shop sends none, so there is no "forgot password" and no check that an address is real.

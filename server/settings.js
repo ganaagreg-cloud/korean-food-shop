@@ -1,0 +1,19 @@
+// Everything the client still has to confirm is here.
+// `null` means "not known yet": the shop then shows a [placeholder] instead.
+export default {
+  // Prices in MNT. 25 000 is an EXAMPLE, not a real price.
+  products: [
+    { id: 'soup', name: 'Гахайн махтай ясны шөл', grams: 1500, price: 25000 },
+    { id: 'chicken', name: 'Тагтуритан', grams: 1500, price: 25000 },
+    { id: 'ribs', name: 'Гахайн амталсан хавирга', grams: 1300, price: 25000 },
+    { id: 'hang', name: 'Бёхэжангүг', grams: 1500, price: 25000 },
+  ],
+  deliveryFee: null, // for example 5000
+  bank: null, // for example 'Хаан банк, 5000 000 000, Компанийн нэр ХХК'
+  seller: null, // for example '«Нэр» ХХК, РД 1234567'
+  contact: null, // for example '7700 0000, info@example.mn'
+  qpay: false, // QPay is not connected yet
+
+  orderPrefix: 'SB',
+  districts: ['Баянзүрх', 'Баянгол', 'Сүхбаатар', 'Чингэлтэй', 'Хан-Уул', 'Сонгинохайрхан', 'Налайх', 'Багануур', 'Багахангай'],
+};

@@ -1,4 +1,4 @@
-const SK={on:{bd:'#B0432F',soft:'#FFFFFF'},off:{bd:'#DDD3C5',soft:'transparent'},cur:'#3B302A',dim:'#75695F',bad:'#B0432F',line:'#CFC4B6',buy:'form'};
+const SK={on:{bd:'#BF3A2B',soft:'#FFFFFF'},off:{bd:'#E0DCD7',soft:'transparent'},cur:'#221E1B',dim:'#6B6560',bad:'#BF3A2B',line:'#CFCAC4',buy:'form'};
 const B='images/';
 const PR=25000;
 const P=[

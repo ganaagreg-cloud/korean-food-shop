@@ -46,10 +46,10 @@
 
     const el = document.createElementNS(node.namespaceURI, node.localName);
     el._on = {};
+    if (node.hasAttribute('type')) el.setAttribute('type', fill(node.getAttribute('type'), scope));
     for (const { name, value } of node.attributes) {
       const bound = single(value);
       if (name in EVENTS) {
-        if (node.hasAttribute('type')) el.type = node.getAttribute('type').includes('{{') ? 'text' : node.getAttribute('type');
         el._on[eventFor(el, name)] = lookup(bound[1], scope);
       } else if (name === 'checked') el._checked = bound ? !!lookup(bound[1], scope) : true;
       else if (name === 'disabled') { if (!bound || lookup(bound[1], scope)) el.setAttribute(name, ''); }

@@ -57,7 +57,7 @@ test('sign-up checks every field and refuses a used email', async () => {
 test('orders are saved with their own numbers and server prices', async () => {
   const b = await signedUp();
   const a = await b.post('/api/orders', order()), c = await b.post('/api/orders', order());
-  assert.match(a.order.no, /^SB-\d{6}-001$/);
+  assert.match(a.order.no, /^KA-\d{6}-001$/);
   assert.match(c.order.no, /-002$/);
   assert.equal(a.order.total, 75000);
   assert.equal(a.order.status, 'awaiting');

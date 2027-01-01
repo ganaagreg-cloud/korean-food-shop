@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Байгууллагаар захиалах | K-AMT</title>
+<meta name="description" content="Солонгос хоол, халаахад бэлэн. K-AMT K-Food онлайн дэлгүүр.">
+<link rel="icon" href="images/icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,500..600;1,8..60,500..600&family=Golos+Text:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;600&display=swap">
+<link rel="stylesheet" href="shop.css">
+<script src="runtime.js" defer blocking="render"></script>
+<script src="texts.js" defer blocking="render"></script>
+<script src="products.js" defer blocking="render"></script>
+<script src="parts.js" defer blocking="render"></script>
+<script src="shop.js" defer blocking="render"></script>
+<script src="pages/company.js" defer blocking="render"></script>
+</head>
+<body>
+<div id="shop"></div>
+<template id="page">
+<div class="w"><div class="hh"><div><h1>{{t.cA}} <i>{{t.cB}}</i></h1><p class="sub">{{t.cS}}</p></div><sc-if value="{{out}}"><a class="bt k" href="signup">{{t.aUp}}<sc-icon name="arrow" size="20"></sc-icon></a></sc-if><sc-if value="{{inn}}"><a class="bt k" href="products">{{t.order}}<sc-icon name="arrow" size="20"></sc-icon></a></sc-if></div>
+<img class="bnr wide-o" src="images/packs-lineup.jpg" alt="{{t.packT}}"><img class="bnr ph-o" src="images/packs-lineup-phone.jpg" alt="{{t.packT}}">
+<ol class="fo"><sc-for list="{{how}}" as="c"><li><b>{{c.n}}</b>{{c.l}}</li></sc-for></ol>
+<section class="s"><div class="box" style="max-width: 820px"><h2 style="font-size: 26px">{{t.f4}}</h2><p style="margin-top: 12px">{{t.invS}}</p><p class="mute" style="margin-top: 8px">{{t.chk}}</p></div></section></div>
+</template>
+</body>
+</html>

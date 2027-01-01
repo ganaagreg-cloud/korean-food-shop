@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бидний тухай | K-AMT</title>
+<meta name="description" content="Солонгос хоол, халаахад бэлэн. K-AMT K-Food онлайн дэлгүүр.">
+<link rel="icon" href="images/icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,500..600;1,8..60,500..600&family=Golos+Text:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;600&display=swap">
+<link rel="stylesheet" href="shop.css">
+<script src="runtime.js" defer blocking="render"></script>
+<script src="texts.js" defer blocking="render"></script>
+<script src="products.js" defer blocking="render"></script>
+<script src="parts.js" defer blocking="render"></script>
+<script src="shop.js" defer blocking="render"></script>
+<script src="pages/about.js" defer blocking="render"></script>
+</head>
+<body>
+<div id="shop"></div>
+<template id="page">
+<sc-part name="aboutTop"></sc-part>
+<section class="w s"><div class="sp ab1"><div><p class="big">{{t.abP1}}</p><p class="sub" style="margin-top: 22px; font-size: 17px">{{t.abP2}}</p></div><img src="images/chicken-dish.jpg" alt=""></div></section>
+<section class="w s rv"><h2 class="h2">{{t.waA}} <i>{{t.waB}}</i></h2><ol class="wy"><sc-for list="{{way}}" as="x"><li><img src="{{x.img}}" alt=""><b>{{x.n}}</b><h3>{{x.h}}</h3><p>{{x.s}}</p></li></sc-for></ol></section>
+<section class="sf s2"><div class="w"><h2 class="h2">{{t.saA}} <i>{{t.saB}}</i></h2><div class="fx t3"><sc-for list="{{safe}}" as="x"><div><span><sc-icon name="{{x.icon}}" size="26"></sc-icon></span><h3>{{x.h}}</h3><p>{{x.s}}</p></div></sc-for></div></div></section>
+<section class="w s rv"><div class="sp"><img src="images/hang-dish.jpg" alt=""><div><h2 class="h2">{{t.paA}} <i>Saebich</i></h2><p class="sub" style="font-size: 17px; margin-top: 18px">{{t.paP}}</p><a class="bt" style="margin-top: 28px" href="history">{{t.paL}}<sc-icon name="arrow" size="20"></sc-icon></a></div></div></section>
+<section class="w s rv"><div class="en"><h2 class="h2">{{t.endA}} <i>{{t.endB}}</i></h2><div><a class="bt k" href="products">{{t.all}}<sc-icon name="arrow" size="20"></sc-icon></a><a class="bt" href="location">{{t.loA}} {{t.loB}}</a></div></div></section>
+</template>
+</body>
+</html>

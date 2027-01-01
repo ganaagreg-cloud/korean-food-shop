@@ -23,7 +23,11 @@ Everything is saved in `data/shop.db`. To start again with an empty shop, stop i
 | File | What it holds |
 | --- | --- |
 | `server/settings.js` | **Prices, delivery fee, bank account, seller name and contact. Change them here.** |
-| `public/index.html`, `shop.css`, `shop.js` | The shop: screens, look, texts in three languages |
+| `public/*.html` | The shop, one file for each page: `index` (home), `products`, `product`, `about`, `history`, `location`, `guide`, `company`, `cart`, `signup`, `signin`, `account`, `checkout`, `payment`, `order`, `track` |
+| `public/pages/*.js` | What each page does, one file for each page |
+| `public/parts.js` | Pieces that several pages share: header, footer, product card, basket panel, invoice, icons |
+| `public/shop.js` | What every page shares: basket, sign-in, language |
+| `public/texts.js`, `products.js`, `shop.css` | Texts in three languages, the products, the look |
 | `public/staff.html`, `staff.css`, `staff.js` | The staff page |
 | `public/runtime.js` | Small helper that draws the screens. Rarely needs changing |
 | `server/app.js` | Accounts, orders and closing invoices |
@@ -32,13 +36,15 @@ Everything is saved in `data/shop.db`. To start again with an empty shop, stop i
 | `index.html`, `.nojekyll` | Only for the GitHub Pages preview: they make its link open `public/`. That preview has no server, so prices, sign-up and orders do not work there |
 | `migrations/` | The database tables. To change them, add a new numbered file |
 
-To add a product, add it to `products` in `server/settings.js` and, with the same `id`, to the list `P` near the top of `public/shop.js`.
+To add a product, add it to `products` in `server/settings.js` and, with the same `id`, to `public/products.js`.
+
+To add a page, copy `public/guide.html` and `public/pages/guide.js`, give them a new name, and add the page to `links` in `public/shop.js` if it belongs in the menu. Its address is the file's name without `.html`. Keep links relative (`products`, not `/products`), because the GitHub Pages preview is in a subfolder.
 
 ## How an order moves
 
 `awaiting` → `paid` → `sent` → `delivered`, or `awaiting` → `cancelled`.
 
-- The server gives every order its own number, such as `SB-261229-001`. It is also the invoice number and the text the buyer writes on the bank transfer.
+- The server gives every order its own number, such as `KA-270101-001`. It is also the invoice number and the text the buyer writes on the bank transfer.
 - Staff type the amount that arrived. If it differs from the total, they must write why.
 - Closing can be undone, with a reason, until the order goes to delivery. Every step is kept with the time and the person's name.
 
@@ -62,6 +68,6 @@ Delete `staff.sql` afterwards.
 
 ## Not ready yet
 
-- **Placeholders:** the 25 000 ₮ price is an example. Delivery fee, bank account, phone and e-mail are blank. The shop name, logo and pictures wait for the client.
+- **Placeholders:** the 25 000 ₮ price is an example. Delivery fee, bank account, address, opening hours, phone and e-mail are blank. So are K-AMT's own dates in the timeline (`hist` in `public/texts.js`). The product pictures wait for the client.
 - **QPay, Ebarimt and sending orders to the delivery company** are not connected. QPay shows as "coming soon", and staff mark delivery by hand.
 - **E-mail:** the shop sends none, so there is no "forgot password" and no check that an address is real.

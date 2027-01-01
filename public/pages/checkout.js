@@ -15,7 +15,7 @@ page({
       fields: [
         shop.field('dist', { opts: [{ v: '', l: t.choose }, ...DISTRICTS.map(v => ({ v, l: v }))] }),
         shop.field('date', { opts: [{ v: '', l: t.asap }, ...days.map(v => ({ v, l: shortDay(v) }))] }),
-        shop.field('addr', { ac: 'street-address', span: '1 / -1' }), shop.field('note', { span: '1 / -1' }),
+        shop.field('addr', { ac: 'street-address', span: '1 / -1' }), shop.field('note', { label: `${t.note} (${t.opt})`, span: '1 / -1' }),
       ],
       agree: s.f.agree, agreeErr: s.err.agree ? t.eAgree : '',
       setAgree: () => shop.setState({ f: { ...s.f, agree: !s.f.agree }, err: { ...s.err, agree: undefined } }),

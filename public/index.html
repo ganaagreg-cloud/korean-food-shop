@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Солонгос хоол, халаахад бэлэн | K-AMT</title>
+<title>Солонгос хоол, 2–3 минутад бэлэн | K-AMT</title>
 <meta name="description" content="Солонгос хоол, халаахад бэлэн. K-AMT K-Food онлайн дэлгүүр.">
 <link rel="icon" href="images/icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,500..600;1,8..60,500..600&family=Golos+Text:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="shop.css">
 <script src="runtime.js" defer blocking="render"></script>
 <script src="texts.js" defer blocking="render"></script>
@@ -18,24 +18,12 @@
 <body>
 <div id="shop"></div>
 <template id="page">
-<section class="hr">
-<picture class="{{sl1}}"><source media="(max-width: 640px)" srcset="images/banner-ribs-phone.jpg"><img src="images/banner-ribs.jpg" alt=""></picture>
-<picture class="{{sl2}}"><source media="(max-width: 640px)" srcset="images/banner-soup-phone.jpg"><img src="images/banner-soup.jpg" alt=""></picture>
-<div class="w"><h1><span>{{h1a}}</span> <i>{{h1b}}</i></h1><p>{{h1S}}</p><div><a class="bt lt" href="products">{{t.all}}<sc-icon name="arrow" size="20"></sc-icon></a></div>
-<div class="do"><button onClick="{{d1}}" aria-pressed="{{o1}}" aria-label="{{t.slideN}} 1"></button><button onClick="{{d2}}" aria-pressed="{{o2}}" aria-label="{{t.slideN}} 2"></button></div></div>
-</section>
-<section class="w" style="padding-top: 64px"><div class="fx">
-<div><span><sc-icon name="pot" size="26"></sc-icon></span><h3>{{t.f1}}</h3><p>{{t.f1s}}</p></div>
-<div><span><sc-icon name="people" size="26"></sc-icon></span><h3>{{t.f2}}</h3><p>{{t.f2s}}</p></div>
-<div><span><sc-icon name="calendar" size="26"></sc-icon></span><h3>{{t.f3}}</h3><p>{{t.f3s}}</p></div>
-<div><span><sc-icon name="invoice" size="26"></sc-icon></span><h3>{{t.f4}}</h3><p>{{t.f4s}}</p></div>
-</div></section>
-<section class="w s rv"><div class="pl"><div><h2 class="h2">{{t.pA}} <i>{{t.pB}}</i></h2><p class="sub">{{t.pS}}</p><div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 26px"><a class="bt k" href="products">{{t.see2}}<sc-icon name="arrow" size="20"></sc-icon></a><div style="display: flex; gap: 10px"><button class="ar" onClick="{{railL}}" aria-label="{{t.pv}}"><sc-icon name="left" size="20"></sc-icon></button><button class="ar" onClick="{{railR}}" aria-label="{{t.nx}}"><sc-icon name="right" size="20"></sc-icon></button></div></div></div>
-<div class="rl" id="rail"><sc-for list="{{products}}" as="p"><sc-part name="card"></sc-part></sc-for></div></div></section>
-<section class="w s rv"><div class="duo">
-<a href="guide"><img src="images/soup-dish.jpg" alt=""><span><strong>{{t.gA}} <i>{{t.gB}}</i></strong><small>{{t.f1s}}</small></span><b><sc-icon name="arrow" size="20"></sc-icon></b></a>
-<a href="company"><img src="images/packs-lineup.jpg" alt=""><span><strong>{{t.cA}} <i>{{t.cB}}</i></strong><small>{{t.tpS}}</small></span><b><sc-icon name="arrow" size="20"></sc-icon></b></a>
-</div></section>
+<div class="w top"><h1>{{t.h1a}} <span>{{t.h1b}}</span></h1><sc-if value="{{example}}"><p class="mute">{{t.exN}}</p></sc-if></div>
+<div class="gr four"><sc-for list="{{products}}" as="p"><sc-part name="card"></sc-part></sc-for></div>
+<section class="w s pk"><img src="images/packs-lineup.jpg" alt="{{t.packT}}" loading="lazy"><div><h2>{{t.gA}} {{t.gB}}</h2><p class="say">{{t.heroS}}</p><a class="tx" href="guide">{{t.cook}}</a></div>
+<dl class="kv"><div><dt>{{t.serves}}</dt><dd>{{t.servesV}}</dd></div><div><dt>{{t.shelf}}</dt><dd>{{t.shelfV}}</dd></div><div><dt>{{t.store}}</dt><dd>{{t.storeV}}</dd></div></dl></section>
+<section class="w s abh"><img src="images/chicken-table.webp" width="718" height="479" alt="{{t.tabA}}" loading="lazy"><div><h2>{{t.abA}} {{t.abB}}</h2><p>{{t.abP1}}</p><a class="bt" href="about">{{t.about}}</a></div></section>
+<section class="w s coh"><h2>{{t.cA}} {{t.cB}}</h2><p>{{t.cS}}</p><a class="bt" href="company">{{t.forC}}</a></section>
 </template>
 </body>
 </html>

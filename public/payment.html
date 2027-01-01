@@ -7,7 +7,7 @@
 <meta name="description" content="Солонгос хоол, халаахад бэлэн. K-AMT K-Food онлайн дэлгүүр.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="images/icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,500..600;1,8..60,500..600&family=Golos+Text:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="shop.css">
 <script src="runtime.js" defer blocking="render"></script>
 <script src="texts.js" defer blocking="render"></script>
@@ -21,10 +21,11 @@
 <template id="page">
 <div class="w"><div class="hh"><h1>{{t.s3}}</h1><sc-part name="steps"></sc-part></div>
 <div class="two"><div><h2 class="sh">{{t.payT}}</h2><div class="py"><sc-for list="{{pays}}" as="x"><button type="button" class="{{x.cl}}" onClick="{{x.pick}}" disabled="{{x.no}}" aria-pressed="{{x.on}}"><span class="pi"><sc-icon name="{{x.icon}}"></sc-icon></span><span><strong>{{x.l}}</strong><small>{{x.s}}</small></span><span class="rd"></span></button></sc-for></div>
+<sc-if value="{{later}}"><section class="hn"><h3>{{t.how}}</h3><ol class="li"><sc-for list="{{next}}" as="c"><li><b>{{c.n}}</b>{{c.l}}</li></sc-for></ol><p class="mute">{{t.bank}}: {{t.bankb}}</p></section></sc-if>
 <sc-if value="{{payDoc}}"><div style="margin-top: 28px"><p class="mute" style="margin-bottom: 10px">{{t.invP}}</p><sc-part name="invoice"></sc-part></div></sc-if>
 <sc-if value="{{payQr}}"><div class="ph"><sc-icon name="qr" size="72"></sc-icon><strong style="font-weight: 600">{{t.qr}}</strong><span class="mute">{{t.demo}}</span></div></sc-if>
-<sc-if value="{{payBank}}"><div class="ph"><strong style="font-weight: 600">{{t.bankb}}</strong><span class="mute">{{t.p3s}}</span></div></sc-if></div>
-<aside class="box stick"><sc-part name="picked"></sc-part><p role="alert" class="msg">{{msg}}</p><button class="bt k wide" onClick="{{place}}" disabled="{{busy}}">{{goL}}<sc-icon name="arrow" size="20"></sc-icon></button><a class="tx" style="width: 100%; justify-content: center; margin-top: 8px" href="checkout">{{t.back}}</a></aside></div></div>
+</div>
+<aside class="box stick"><sc-part name="picked"></sc-part><p role="alert" class="msg">{{msg}}</p><button class="bt k wide" onClick="{{place}}" disabled="{{busy}}">{{goL}}</button><a class="tx" style="width: 100%; justify-content: center; margin-top: 8px" href="checkout">{{t.back}}</a></aside></div></div>
 </template>
 </body>
 </html>

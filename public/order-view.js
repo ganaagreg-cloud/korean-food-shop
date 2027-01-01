@@ -15,21 +15,23 @@ function orderView(shop, o) {
     [t.tw, kilos.toFixed(1) + (s.lang === 'mn' ? ' кг' : ' kg')], [t.note, o.open ? '' : o.f.note || '–'],
   ].filter(r => r[1]).map(([k, v]) => ({ k, v }));
 
+  const copy = async (cp, text) => {
+    try { await navigator.clipboard.writeText(text); } catch {
+      const a = document.createElement('textarea'); // older browsers, or a page without https
+      a.value = text; a.style.cssText = 'position:fixed;opacity:0';
+      document.body.append(a); a.select();
+      const ok = document.execCommand('copy');
+      a.remove();
+      if (!ok) return;
+    }
+    shop.setState({ cp });
+    setTimeout(() => shop.setState({ cp: '' }), 2000);
+  };
+
   return {
     steps: shop.steps(4),
-    copyNo: async () => {
-      try { await navigator.clipboard.writeText(o.no); } catch {
-        const a = document.createElement('textarea'); // older browsers, or a page without https
-        a.value = o.no; a.style.cssText = 'position:fixed;opacity:0';
-        document.body.append(a); a.select();
-        const ok = document.execCommand('copy');
-        a.remove();
-        if (!ok) return;
-      }
-      shop.setState({ cp: 'no' });
-      setTimeout(() => shop.setState({ cp: '' }), 2000);
-    },
-    cpL: s.cp ? t.cpd : t.cp,
+    copyNo: () => copy('no', o.no), cpL: s.cp === 'no' ? t.cpd : t.cp,
+    copyAmt: () => copy('amt', String(o.total)), cpA: s.cp === 'amt' ? t.cpd : t.cp,
     inv: { no: o.no, at: o.at, buyer: o.org ? o.f.company : o.f.name, reg: o.f.reg, hasReg: o.org, lines, fee: o.fee ? money(o.fee) : '', total: money(o.total) },
     ord: {
       no: o.no, ok: o.stage > 0, total: money(o.total), pay: t[o.pay], head, sub, rows, wait: waiting,

@@ -8,7 +8,7 @@
 //     start    shop => runs once the server has answered
 //     vals     shop => values for the page's template
 //   })
-const COLOR = { on: '#221E1B', off: '#6B6560' };
+const COLOR = { on: '#1C1A19', off: '#5C5753' };
 const PAY = { invoice: 'p0', qpay: 'p1', transfer: 'p3' };
 const STAGE = { cancelled: -1, awaiting: 1, paid: 2, sent: 3, delivered: 4 };
 const ERR = { net: 'eNet', many: 'eMany', price: 'ePrice', wrong: 'badL' };
@@ -55,7 +55,7 @@ const orderOf = o => ({
 
 // Prices, delivery fee, bank account and contact come from server/settings.js.
 // Unknown ones stay as the [placeholders] in texts.js.
-let SET = { prices: {}, deliveryFee: null, bank: null, seller: null, contact: null, address: null, hours: null, qpay: false };
+let SET = { prices: {}, deliveryFee: null, bank: null, seller: null, contact: null, address: null, hours: null, returns: null, examplePrices: false, qpay: false };
 const blank = Object.fromEntries(Object.keys(T).map(l => [l, { ...T[l] }]));
 function use(settings) {
   SET = settings;
@@ -66,6 +66,7 @@ function use(settings) {
     contact: SET.contact || blank[l].contact,
     adrV: SET.address || blank[l].adrV,
     hrsV: SET.hours || blank[l].hrsV,
+    retV: SET.returns || blank[l].retV,
     kMeS: SET.qpay ? blank[l].p1 + ' / ' + blank[l].p3 : blank[l].kMeS,
   });
 }
@@ -78,7 +79,7 @@ class Shop extends ShopBase {
       lang: T[keep('lang')] ? keep('lang') : 'mn', cart: savedCart(),
       user: null, inn: !!keep('inn'), known: !!keep('known'), orders: [], google: !!keep('google'), newcomer: null,
       ready: def.needs !== 'user', stuck: false, busy: false, msg: '',
-      drawer: false, nav: false, far: false, toast: false, und: null, cp: '', f: {}, err: {}, ...def.state,
+      drawer: false, nav: false, far: false, toast: false, und: null, bar: false, cp: '', f: {}, err: {}, ...def.state,
     };
   }
   get t() { return T[this.state.lang]; }
@@ -87,6 +88,7 @@ class Shop extends ShopBase {
     super.setState(c);
     if (c.cart) keep('cart', c.cart);
     if (c.lang) keep('lang', c.lang);
+    this.look?.();
   }
 
   componentDidMount() {
@@ -166,6 +168,18 @@ class Shop extends ShopBase {
   openCart() { this.setState({ drawer: true, nav: false, toast: false }); this.focus('cart-x'); }
   shut() { const id = this.state.drawer ? 'cart-b' : 'nav-b'; this.setState({ drawer: false, nav: false }); this.focus(id); }
 
+  // On phones a bar with the total and the button stays at the bottom while the real button, `id`, is out of sight.
+  watchBar(id) {
+    this.look = () => {
+      const r = document.getElementById(id)?.getBoundingClientRect();
+      const bar = !!r && (r.bottom < 90 || r.top > innerHeight - 60);
+      if (bar !== this.state.bar) this.setState({ bar });
+    };
+    addEventListener('scroll', this.look, { passive: true });
+    addEventListener('resize', this.look);
+    this.look();
+  }
+
   /* ---------- forms ---------- */
 
   // One form field. Its text is kept in state.f[k].
@@ -206,7 +220,8 @@ class Shop extends ShopBase {
     const { lang, cart } = this.state, q = cart.find(x => x.id === p.id)?.q || 0;
     return {
       name: p[lang][0], desc: p[lang][1], ingr: p[lang][2], sub: lang === 'ko' ? p.en[0] : p.kr,
-      dish: p.dish, pack: p.pack, href: productHref(p.id), g: p.g + (lang === 'mn' ? ' г' : ' g'), price: money(SET.prices[p.id]),
+      dish: p.dish, card: p.card, pack: p.pack, href: productHref(p.id), g: p.g + (lang === 'mn' ? ' г' : ' g'), price: SET.prices[p.id] == null ? this.t.prS : money(SET.prices[p.id]), pcl: SET.prices[p.id] == null ? 'no' : '',
+      alg: (p.soy ? this.t.soy + ' ' : '') + this.t.algS,
       nutrition: this.t.n.map((k, i) => ({ k, v: p.n[i] })),
       q, has: q > 0, none: !q, rc: roll(q), idP: 'qp-' + p.id,
       inc: () => this.setQ(p.id, q + 1), dec: () => this.setQ(p.id, q - 1), put: e => this.setQ(p.id, countOf(e)),
@@ -223,10 +238,10 @@ class Shop extends ShopBase {
     };
   }
   // For the "aboutTop" piece.
-  aboutTop(headA, headB, headP) {
+  aboutTop(headA, headB, headP, pic) {
     const t = this.t;
     return {
-      headA, headB, headP,
+      headA, headB, headP, topPic: pic ? `images/${pic}.webp` : '',
       tabs: [['about', t.abT], ['history', t.hiT], ['location', t.loT]].map(([href, l]) => ({ href, l, cur: href === this.def.name ? 'page' : 'false' })),
     };
   }
@@ -244,6 +259,11 @@ class Shop extends ShopBase {
 
   renderVals() {
     const s = this.state, t = this.t, here = this.def.name, picked = this.picked, bill = this.bill(picked);
+    const link = ([k, l]) => ({
+      l, href: k, cur: here === k ? 'page' : 'false', cl: here === k || (k === 'products' && here === 'product') || (k === 'about' && ABOUT.includes(here)) ? 'is-on' : '',
+    });
+    const main = [['products', t.shop], ['guide', t.cook], ['company', t.forC], ['about', t.about]].map(link);
+    const help = [['track', t.track], ['delivery', t.dpT]].map(link);
     const sum = a => a.reduce((n, x) => n + x.q, 0);
     document.title = this.def.title(t, this) + ' | K-AMT';
     document.documentElement.lang = s.lang;
@@ -251,11 +271,9 @@ class Shop extends ShopBase {
       t, htmlLang: s.lang, ko: s.lang === 'ko' ? 'ko' : '', ready: s.ready, stuck: s.stuck,
       busy: s.busy, msg: s.msg ? t[s.msg] : '',
       langs: [['mn', 'MN'], ['ko', 'KR'], ['en', 'EN']].map(([k, l]) => ({ l, on: k === s.lang, pick: () => this.setState({ lang: k }) })),
-      links: [['about', t.about], ['products', t.shop], ['guide', t.cook], ['company', t.forC], ['track', t.track]].map(([k, l]) => ({
-        l, href: k, cur: here === k ? 'page' : 'false', cl: here === k || (k === 'products' && here === 'product') || (k === 'about' && ABOUT.includes(here)) ? 'is-on' : '',
-      })),
+      links: main, help, example: !!SET.examplePrices,
       acL: s.inn ? t.acc : s.known ? t.aIn : t.aUp, acHref: s.inn ? 'account' : s.known ? 'signin' : 'signup',
-      far: s.far, top: () => scrollTo({ top: 0, behavior: 'smooth' }),
+      bar: s.bar && !s.drawer && !s.nav, far: s.far, top: () => scrollTo({ top: 0, behavior: 'smooth' }),
       nav: s.nav, openNav: () => { this.setState({ nav: true }); this.focus('nav-x'); },
       drawer: s.drawer, openCart: () => this.openCart(), shut: () => this.shut(),
       google: s.google && !IN_APP, inApp: s.google && IN_APP, goHref: 'api/google?next=' + encodeURIComponent(this.next),

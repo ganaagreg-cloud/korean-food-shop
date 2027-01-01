@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { beforeEach, test } from 'node:test';
 import { handle } from '../server/app.js';
 import { hashPassword } from '../server/password.js';
@@ -24,7 +24,8 @@ function browser(extra = {}) {
       headers: { ...(method === 'POST' ? { 'content-type': 'application/json' } : {}), cookie: Object.entries(jar).map(x => x.join('=')).join('; '), ...headers },
     }), { db, settings, ip: '1.1.1.1', secure: false, ...extra });
     for (const c of res.headers.getSetCookie()) { const [k, v] = c.split(';')[0].split('='); jar[k] = v; }
-    return { status: res.status, cookie: res.headers.get('set-cookie'), ...(await res.json()) };
+    const raw = await res.text();
+    return { status: res.status, cookie: res.headers.get('set-cookie'), to: res.headers.get('location'), ...(raw && JSON.parse(raw)) };
   };
   return { jar, get: p => call('GET', p), post: (p, b = {}, h) => call('POST', p, b, h) };
 }
@@ -156,4 +157,67 @@ test('other websites are refused and password guessing is slowed', async () => {
   let last;
   for (let i = 0; i < 11; i++) last = await browser().post('/api/signin', { email: buyer.email, password: 'guess' + i });
   assert.equal(last.status, 429);
+});
+
+/* ---------- Continue with Google ---------- */
+
+const keys = { google: { id: 'our-id', secret: 'our-secret' } };
+const person = { iss: 'https://accounts.google.com', aud: 'our-id', exp: Date.now() / 1000 + 600, sub: 'g1', email: 'Bat@gmail.com', email_verified: true, name: 'Бат' };
+// Goes to Google and back. `who` is what Google says about the person.
+async function viaGoogle(b, who = {}, next = 'checkout', change = {}) {
+  const out = new URL((await b.get('/api/google?next=' + encodeURIComponent(next))).to);
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url, { body }) => {
+    assert.equal(url, 'https://oauth2.googleapis.com/token');
+    assert.equal(createHash('sha256').update(body.get('code_verifier')).digest('base64url'), out.searchParams.get('code_challenge'));
+    assert.equal(body.get('redirect_uri'), out.searchParams.get('redirect_uri'));
+    return Response.json({ id_token: `x.${Buffer.from(JSON.stringify({ ...person, ...who })).toString('base64url')}.x` });
+  };
+  try { return await b.get('/api/google/back?' + new URLSearchParams({ state: out.searchParams.get('state'), code: 'c', ...change })); } finally { globalThis.fetch = real; }
+}
+
+test('a new buyer signs up with Google, then signs in with one press', async () => {
+  const b = browser(keys);
+  assert.equal((await b.get('/api/boot')).google, true);
+  assert.equal((await viaGoogle(b)).to, '/signup?google=new&next=checkout');
+  const boot = await b.get('/api/boot');
+  assert.deepEqual([boot.user, boot.newcomer], [null, { name: 'Бат', email: 'bat@gmail.com' }]);
+  assert.deepEqual(Object.keys((await b.post('/api/signup', { google: true, org: true })).fields).sort(), ['company', 'name', 'phone', 'reg']);
+  const made = await b.post('/api/signup', { google: true, org: false, name: 'Бат', phone: '99112233', email: 'other@example.com' });
+  assert.deepEqual([made.status, made.user.email], [201, 'bat@gmail.com']);
+  assert.equal((await b.post('/api/signup', { google: true, org: false, name: 'x', phone: '99112233' })).status, 410);
+
+  const phone = browser(keys);
+  assert.equal((await viaGoogle(phone, { email: 'renamed@gmail.com' }, 'https://evil.test')).to, '/account');
+  assert.equal((await phone.get('/api/boot')).user.email, 'bat@gmail.com');
+  for (const password of ['', undefined]) assert.equal((await browser().post('/api/signin', { email: 'bat@gmail.com', password })).error, 'wrong');
+});
+
+test('an older account goes to the person Google confirms, and its password stops', async () => {
+  const old = await signedUp({ email: 'bat@gmail.com' }), b = browser(keys);
+  assert.equal((await viaGoogle(b)).to, '/checkout');
+  assert.equal((await b.get('/api/boot')).user.company, 'Туршилт ХХК');
+  assert.equal((await old.get('/api/boot')).user, null);
+  assert.equal((await browser().post('/api/signin', { email: 'bat@gmail.com', password: buyer.password })).error, 'wrong');
+  assert.match((await viaGoogle(browser(keys), { sub: 'g2' })).to, /google=taken/);
+});
+
+test('an address Google does not run never takes over an account', async () => {
+  const old = await signedUp();
+  assert.match((await viaGoogle(browser(keys), { email: buyer.email })).to, /^\/signin\?google=taken/);
+  assert.ok((await old.get('/api/boot')).user);
+  assert.equal((await viaGoogle(browser(keys), { email: buyer.email, hd: 'example.com' })).to, '/checkout');
+});
+
+test('wrong answers from Google are refused', async () => {
+  for (const who of [{ aud: 'someone-else' }, { iss: 'https://evil.test' }, { exp: 1 }, { email_verified: false }])
+    assert.match((await viaGoogle(browser(keys), who)).to, /google=failed/);
+  assert.match((await viaGoogle(browser(keys), {}, 'checkout', { state: 'forged' })).to, /google=failed/);
+  assert.match((await browser(keys).get('/api/google/back?code=c&state=')).to, /google=failed/);
+  assert.equal((await viaGoogle(browser(keys), {}, 'checkout', { error: 'access_denied' })).to, '/signin?next=checkout');
+});
+
+test('without Google keys there is no Google button', async () => {
+  assert.equal((await browser().get('/api/boot')).google, false);
+  assert.equal((await browser().get('/api/google')).to, '/signin');
 });

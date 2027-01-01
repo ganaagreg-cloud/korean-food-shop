@@ -19,7 +19,8 @@
 <body>
 <div id="shop"></div>
 <template id="page">
-<div class="w"><div class="au sm"><form novalidate="" onSubmit="{{signIn}}"><h1>{{t.aIn}}</h1><sc-if value="{{ask}}"><p class="lead">{{t.ask}}</p></sc-if>
+<div class="w"><div class="au sm"><form novalidate="" onSubmit="{{signIn}}"><h1>{{t.aIn}}</h1><sc-if value="{{ask}}"><p class="lead">{{t.ask}}</p></sc-if><p role="alert" class="msg">{{gMsg}}</p>
+<sc-part name="google"></sc-part>
 <sc-part name="fields"></sc-part>
 <p role="alert" class="msg">{{msg}}</p><button class="bt k wide" type="submit" disabled="{{busy}}">{{t.aIn}}<sc-icon name="arrow" size="20"></sc-icon></button>
 <p class="alt">{{t.haveNo}} <a href="{{upHref}}">{{t.aUp}}</a></p></form></div></div>

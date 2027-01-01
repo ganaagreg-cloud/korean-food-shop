@@ -20,13 +20,21 @@
 <div id="shop"></div>
 <template id="page">
 <div class="w"><div class="au">
-<div class="sn"><span>{{stepL}}</span><div><i style="width: {{bar}}"></i></div></div>
+<sc-if value="{{steps}}"><div class="sn"><span>{{stepL}}</span><div><i style="width: {{bar}}"></i></div></div></sc-if>
+<sc-if value="{{viaG}}"><form id="stepG" novalidate="" onSubmit="{{finishG}}"><h1>{{t.gT}}</h1><p class="lead">{{t.gS}} <strong style="overflow-wrap: anywhere">{{gMail}}</strong></p>
+<sc-for list="{{firstG}}" as="fields"><sc-part name="fields"></sc-part></sc-for>
+<h2 class="gw" id="who" tabindex="-1">{{t.whoT}}</h2>
+<sc-part name="kinds"></sc-part>
+<sc-if value="{{org}}"><div style="margin-top: 26px"><sc-part name="fields"></sc-part></div></sc-if>
+<p role="alert" class="msg">{{msg}}</p><button class="bt k wide" type="submit" disabled="{{busy}}">{{t.aUp}}<sc-icon name="arrow" size="20"></sc-icon></button>
+<p class="alt"><a href="{{otherHref}}">{{t.gOther}}</a></p></form></sc-if>
 <sc-if value="{{one}}"><form id="step1" novalidate="" onSubmit="{{onward}}"><h1>{{t.aUp}}</h1><p class="lead"><sc-if value="{{ask}}">{{t.ask}}</sc-if><sc-if value="{{askNo}}">{{t.aS}}</sc-if></p>
+<sc-part name="google"></sc-part>
 <sc-part name="fields"></sc-part>
 <button class="bt k wide" type="submit">{{t.onw}}<sc-icon name="arrow" size="20"></sc-icon></button>
 <p class="alt">{{t.have}} <a href="{{inHref}}">{{t.aIn}}</a></p></form></sc-if>
 <sc-if value="{{two}}"><form id="step2" novalidate="" onSubmit="{{finish}}"><h1 id="who" tabindex="-1">{{t.whoT}}</h1><p class="lead">{{t.whoS}}</p>
-<div class="py" role="group" aria-labelledby="who"><sc-for list="{{kinds}}" as="x"><button type="button" class="{{x.cl}}" onClick="{{x.pick}}" disabled="{{x.no}}" aria-pressed="{{x.on}}"><span class="pi"><sc-icon name="{{x.icon}}"></sc-icon></span><span><strong>{{x.l}}</strong><small>{{x.s}}</small></span><span class="rd"></span></button></sc-for></div>
+<sc-part name="kinds"></sc-part>
 <sc-if value="{{org}}"><div style="margin-top: 26px"><sc-part name="fields"></sc-part></div></sc-if>
 <p role="alert" class="msg">{{msg}}</p><button class="bt k wide" type="submit" disabled="{{busy}}">{{t.aUp}}<sc-icon name="arrow" size="20"></sc-icon></button>
 <button class="tx" type="button" style="width: 100%; justify-content: center; margin-top: 8px" onClick="{{back}}">{{t.back}}</button></form></sc-if>

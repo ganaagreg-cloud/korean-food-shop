@@ -22,7 +22,7 @@
 <sc-if value="{{asking}}"><div class="w"><div class="au sm"><form novalidate="" onSubmit="{{find}}"><h1>{{t.trT}}</h1><p class="lead">{{t.trS}}</p>
 <sc-part name="fields"></sc-part>
 <sc-if value="{{nf}}"><p role="alert" class="msg">{{t.nf}}</p></sc-if><p role="alert" class="msg">{{msg}}</p>
-<button class="bt k wide" type="submit" disabled="{{busy}}">{{t.find}}</button></form></div></div></sc-if>
+<button class="bt k wide" type="submit" disabled="{{busy}}" aria-busy="{{wait}}">{{t.find}}</button></form></div></div></sc-if>
 <sc-if value="{{found}}"><sc-part name="order"></sc-part></sc-if>
 </template>
 </body>

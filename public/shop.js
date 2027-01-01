@@ -15,6 +15,7 @@ const ERR = { net: 'eNet', many: 'eMany', price: 'ePrice', wrong: 'badL' };
 // Google refuses to sign people in inside the browsers of Facebook, Instagram and similar apps.
 const IN_APP = /FBAN|FBAV|FB_IAB|Instagram|KAKAOTALK|Line\/|; wv\)/.test(navigator.userAgent);
 const ABOUT = ['about', 'history', 'location'];
+const MENU_ICONS = { products: 'bowl', guide: 'pot', company: 'company', about: 'people', track: 'truck', delivery: 'invoice' };
 const EMPTY_DRAFT = { dist: '', addr: '', note: '', date: '', agree: false };
 
 async function api(path, body) {
@@ -184,11 +185,12 @@ class Shop extends ShopBase {
 
   // One form field. Its text is kept in state.f[k].
   field(k, more = {}) {
-    const { f, err } = this.state, t = this.t;
+    const { f, err, seen } = this.state, t = this.t;
     return {
       id: 'f-' + k, label: t[k], v: f[k], err: err[k] ? t[err[k]] : '', bad: String(!!err[k]), span: 'auto',
       set: e => this.setState({ f: { ...this.state.f, [k]: e.target.value }, err: { ...this.state.err, [k]: undefined } }),
       isIn: !more.opts, isSel: !!more.opts, type: 'text', mode: 'text', ac: 'off', ...more,
+      ...(more.type === 'password' && { type: seen ? 'text' : 'password', eye: seen ? 'eyeoff' : 'eye', seen: String(!!seen), look: () => this.setState({ seen: !seen }) }),
     };
   }
   // Shows the errors and moves to the first one. True when there are none.
@@ -247,7 +249,7 @@ class Shop extends ShopBase {
   }
   steps(n) {
     const t = this.t;
-    return [t.s1, t.s2, t.s3, t.s4].map((l, i) => ({ l, n: i + 1, more: i < 3, cur: i + 1 === n ? 'step' : 'false' }));
+    return [t.s1, t.s2, t.s3, t.s4].map((l, i) => ({ l, n: i + 1, cl: i + 1 < n ? 'dn' : '', done: i + 1 < n, todo: i + 1 >= n, cur: i + 1 === n ? 'step' : 'false' }));
   }
   get me() {
     const u = this.state.user || {}, t = this.t;
@@ -260,7 +262,7 @@ class Shop extends ShopBase {
   renderVals() {
     const s = this.state, t = this.t, here = this.def.name, picked = this.picked, bill = this.bill(picked);
     const link = ([k, l]) => ({
-      l, href: k, cur: here === k ? 'page' : 'false', cl: here === k || (k === 'products' && here === 'product') || (k === 'about' && ABOUT.includes(here)) ? 'is-on' : '',
+      l, href: k, icon: MENU_ICONS[k], more: k === 'products' && here !== 'products', cur: here === k ? 'page' : 'false', cl: here === k || (k === 'products' && here === 'product') || (k === 'about' && ABOUT.includes(here)) ? 'is-on' : '',
     });
     const main = [['products', t.shop], ['guide', t.cook], ['company', t.forC], ['about', t.about]].map(link);
     const help = [['track', t.track], ['delivery', t.dpT]].map(link);
@@ -269,7 +271,7 @@ class Shop extends ShopBase {
     document.documentElement.lang = s.lang;
     return {
       t, htmlLang: s.lang, ko: s.lang === 'ko' ? 'ko' : '', ready: s.ready, stuck: s.stuck,
-      busy: s.busy, msg: s.msg ? t[s.msg] : '',
+      busy: s.busy, wait: String(!!s.busy), msg: s.msg ? t[s.msg] : '',
       langs: [['mn', 'MN'], ['ko', 'KR'], ['en', 'EN']].map(([k, l]) => ({ l, on: k === s.lang, pick: () => this.setState({ lang: k }) })),
       links: main, help, example: !!SET.examplePrices,
       acL: s.inn ? t.acc : s.known ? t.aIn : t.aUp, acHref: s.inn ? 'account' : s.known ? 'signin' : 'signup',

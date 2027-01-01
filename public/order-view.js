@@ -30,8 +30,8 @@ function orderView(shop, o) {
 
   return {
     steps: shop.steps(4),
-    copyNo: () => copy('no', o.no), cpL: s.cp === 'no' ? t.cpd : t.cp,
-    copyAmt: () => copy('amt', String(o.total)), cpA: s.cp === 'amt' ? t.cpd : t.cp,
+    copyNo: () => copy('no', o.no), cpL: s.cp === 'no' ? t.cpd : t.cp, cpLi: s.cp === 'no' ? 'check' : 'copy',
+    copyAmt: () => copy('amt', String(o.total)), cpA: s.cp === 'amt' ? t.cpd : t.cp, cpAi: s.cp === 'amt' ? 'check' : 'copy',
     inv: { no: o.no, at: o.at, buyer: o.org ? o.f.company : o.f.name, reg: o.f.reg, hasReg: o.org, lines, fee: o.fee ? money(o.fee) : '', total: money(o.total) },
     ord: {
       no: o.no, ok: o.stage > 0, total: money(o.total), pay: t[o.pay], head, sub, rows, wait: waiting,

@@ -26,7 +26,7 @@
 <h2 class="gw" id="who" tabindex="-1">{{t.whoT}}</h2>
 <sc-part name="kinds"></sc-part>
 <sc-if value="{{org}}"><div style="margin-top: 26px"><sc-part name="fields"></sc-part></div></sc-if>
-<p role="alert" class="msg">{{msg}}</p><button class="bt k wide" type="submit" disabled="{{busy}}">{{t.aUp}}<sc-icon name="arrow" size="20"></sc-icon></button>
+<p role="alert" class="msg">{{msg}}</p><button class="bt k wide" type="submit" disabled="{{busy}}" aria-busy="{{wait}}">{{t.aUp}}<sc-icon name="arrow" size="20"></sc-icon></button>
 <p class="alt"><a href="{{otherHref}}">{{t.gOther}}</a></p></form></sc-if>
 <sc-if value="{{one}}"><form id="step1" novalidate="" onSubmit="{{onward}}"><h1>{{t.aUp}}</h1><p class="lead"><sc-if value="{{ask}}">{{t.ask}}</sc-if><sc-if value="{{askNo}}">{{t.aS}}</sc-if></p>
 <sc-part name="google"></sc-part>
@@ -36,7 +36,7 @@
 <sc-if value="{{two}}"><form id="step2" novalidate="" onSubmit="{{finish}}"><h1 id="who" tabindex="-1">{{t.whoT}}</h1><p class="lead">{{t.whoS}}</p>
 <sc-part name="kinds"></sc-part>
 <sc-if value="{{org}}"><div style="margin-top: 26px"><sc-part name="fields"></sc-part></div></sc-if>
-<p role="alert" class="msg">{{msg}}</p><button class="bt k wide" type="submit" disabled="{{busy}}">{{t.aUp}}<sc-icon name="arrow" size="20"></sc-icon></button>
+<p role="alert" class="msg">{{msg}}</p><button class="bt k wide" type="submit" disabled="{{busy}}" aria-busy="{{wait}}">{{t.aUp}}<sc-icon name="arrow" size="20"></sc-icon></button>
 <button class="tx" type="button" style="width: 100%; justify-content: center; margin-top: 8px" onClick="{{back}}">{{t.back}}</button></form></sc-if>
 </div></div>
 </template>

@@ -19,8 +19,8 @@
 <div id="shop"></div>
 <template id="page">
 <div class="w"><div class="hh"><div><h1>{{t.dpA}} <i>{{t.dpB}}</i></h1><p class="sub">{{t.dpS}}</p></div></div>
-<div class="dv"><sc-for list="{{parts}}" as="x"><section><h2>{{x.h}}</h2><div><sc-for list="{{x.p}}" as="y"><p>{{y}}</p></sc-for><sc-if value="{{x.k}}"><dl class="kv"><div><dt>{{x.k}}</dt><dd>{{x.v}}</dd></div></dl></sc-if></div></section></sc-for>
-<section><h2>{{t.hp}}</h2><div><p>{{t.contact}}</p><p>{{t.hrsV}}</p></div></section></div>
+<div class="dv"><sc-for list="{{parts}}" as="x"><section><h2><sc-icon name="{{x.icon}}" size="28"></sc-icon>{{x.h}}</h2><div><sc-for list="{{x.p}}" as="y"><p>{{y}}</p></sc-for><sc-if value="{{x.k}}"><dl class="kv"><div><dt>{{x.k}}</dt><dd>{{x.v}}</dd></div></dl></sc-if></div></section></sc-for>
+<section><h2><sc-icon name="phone" size="28"></sc-icon>{{t.hp}}</h2><div><p>{{t.contact}}</p><p>{{t.hrsV}}</p></div></section></div>
 <a class="bt k" style="margin-top: 40px" href="products">{{t.all}}</a></div>
 </template>
 </body>

@@ -8,7 +8,7 @@
 //     start    shop => runs once the server has answered
 //     vals     shop => values for the page's template
 //   })
-const COLOR = { on: '#42240F', off: '#76604F' };
+const COLOR = { on: '#1C1A19', off: '#5C5753' };
 const PAY = { invoice: 'p0', qpay: 'p1', transfer: 'p3' };
 const STAGE = { cancelled: -1, awaiting: 1, paid: 2, sent: 3, delivered: 4 };
 const ERR = { net: 'eNet', many: 'eMany', price: 'ePrice', wrong: 'badL' };

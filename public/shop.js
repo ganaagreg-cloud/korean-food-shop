@@ -185,11 +185,12 @@ class Shop extends ShopBase {
 
   // One form field. Its text is kept in state.f[k].
   field(k, more = {}) {
-    const { f, err } = this.state, t = this.t;
+    const { f, err, seen } = this.state, t = this.t;
     return {
       id: 'f-' + k, label: t[k], v: f[k], err: err[k] ? t[err[k]] : '', bad: String(!!err[k]), span: 'auto',
       set: e => this.setState({ f: { ...this.state.f, [k]: e.target.value }, err: { ...this.state.err, [k]: undefined } }),
       isIn: !more.opts, isSel: !!more.opts, type: 'text', mode: 'text', ac: 'off', ...more,
+      ...(more.type === 'password' && { type: seen ? 'text' : 'password', eye: seen ? 'eyeoff' : 'eye', seen: String(!!seen), look: () => this.setState({ seen: !seen }) }),
     };
   }
   // Shows the errors and moves to the first one. True when there are none.
@@ -248,7 +249,7 @@ class Shop extends ShopBase {
   }
   steps(n) {
     const t = this.t;
-    return [t.s1, t.s2, t.s3, t.s4].map((l, i) => ({ l, n: i + 1, more: i < 3, cur: i + 1 === n ? 'step' : 'false' }));
+    return [t.s1, t.s2, t.s3, t.s4].map((l, i) => ({ l, n: i + 1, cl: i + 1 < n ? 'dn' : '', done: i + 1 < n, todo: i + 1 >= n, cur: i + 1 === n ? 'step' : 'false' }));
   }
   get me() {
     const u = this.state.user || {}, t = this.t;
@@ -270,7 +271,7 @@ class Shop extends ShopBase {
     document.documentElement.lang = s.lang;
     return {
       t, htmlLang: s.lang, ko: s.lang === 'ko' ? 'ko' : '', ready: s.ready, stuck: s.stuck,
-      busy: s.busy, msg: s.msg ? t[s.msg] : '',
+      busy: s.busy, wait: String(!!s.busy), msg: s.msg ? t[s.msg] : '',
       langs: [['mn', 'MN'], ['ko', 'KR'], ['en', 'EN']].map(([k, l]) => ({ l, on: k === s.lang, pick: () => this.setState({ lang: k }) })),
       links: main, help, example: !!SET.examplePrices,
       acL: s.inn ? t.acc : s.known ? t.aIn : t.aUp, acHref: s.inn ? 'account' : s.known ? 'signin' : 'signup',

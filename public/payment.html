@@ -25,7 +25,7 @@
 <sc-if value="{{payDoc}}"><div style="margin-top: 28px"><p class="mute" style="margin-bottom: 10px">{{t.invP}}</p><sc-part name="invoice"></sc-part></div></sc-if>
 <sc-if value="{{payQr}}"><div class="ph"><sc-icon name="qr" size="72"></sc-icon><strong style="font-weight: 600">{{t.qr}}</strong><span class="mute">{{t.demo}}</span></div></sc-if>
 </div>
-<aside class="box stick"><sc-part name="picked"></sc-part><p role="alert" class="msg">{{msg}}</p><button class="bt k wide" onClick="{{place}}" disabled="{{busy}}">{{goL}}</button><a class="tx" style="width: 100%; justify-content: center; margin-top: 8px" href="checkout">{{t.back}}</a></aside></div></div>
+<aside class="box stick"><sc-part name="picked"></sc-part><p role="alert" class="msg">{{msg}}</p><button class="bt k wide" onClick="{{place}}" disabled="{{busy}}" aria-busy="{{wait}}">{{goL}}<sc-icon name="arrow" size="20"></sc-icon></button><a class="tx" style="width: 100%; justify-content: center; margin-top: 8px" href="checkout">{{t.back}}</a></aside></div></div>
 </template>
 </body>
 </html>

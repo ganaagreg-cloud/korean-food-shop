@@ -19,7 +19,7 @@ else page({
       photos: pics.map(([k, src, l]) => ({ l, src, on: s.photo === k, cl: s.photo === k ? 'is-on' : '', pick: () => shop.setState({ photo: k }) })),
       // `p` is what the − number + piece works on: here the amount to add, not the basket.
       p: { q: s.qty, rc: roll(s.qty), idP: '', inc: () => set(s.qty + 1), dec: () => set(s.qty - 1), put: e => set(countOf(e)) },
-      curSum, add, barV: curSum, barL: t.addS, barGo: add, barNo: false,
+      curSum, priced: price != null, add, barV: curSum, barL: t.addS, barGo: add, barNo: false,
       buy: () => {
         shop.setState({ cart: [...s.cart.filter(x => x.id !== item.id).map(x => ({ ...x, on: false })), { id: item.id, q: s.qty, on: true }] });
         shop.order();

@@ -25,7 +25,6 @@ else page({
         shop.order();
       },
       cook: [t.c1, t.c2, t.c3].map((l, i) => ({ l, n: i + 1 })),
-      ingr: cur.ingr.split(', '),
     };
   },
 });

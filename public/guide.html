@@ -19,12 +19,8 @@
 <div id="shop"></div>
 <template id="page">
 <div class="w"><div class="hh"><div><h1>{{t.gA}} <i>{{t.gB}}</i></h1><p class="sub">{{t.heroS}}</p></div></div>
-<div class="sp"><img src="images/soup-dish.jpg" alt=""><div><ol class="li" style="margin-top: 0"><sc-for list="{{cook}}" as="c"><li><b>{{c.n}}</b>{{c.l}}</li></sc-for></ol><p class="sub" style="margin-top: 18px; font-size: 15px">{{t.warn}}</p><a class="bt k" style="margin-top: 28px" href="products">{{t.all}}<sc-icon name="arrow" size="20"></sc-icon></a></div></div>
-<section class="s"><div class="fx t3">
-<div><span><sc-icon name="people" size="26"></sc-icon></span><h3>{{t.serves}}</h3><p>{{t.servesV}}</p></div>
-<div><span><sc-icon name="pot" size="26"></sc-icon></span><h3>{{t.store}}</h3><p>{{t.storeV}}</p></div>
-<div><span><sc-icon name="calendar" size="26"></sc-icon></span><h3>{{t.shelf}}</h3><p>{{t.shelfV}}</p></div>
-</div></section></div>
+<div class="sp"><img src="images/soup-dish.jpg" alt=""><div><ol class="li" style="margin-top: 0"><sc-for list="{{cook}}" as="c"><li><b>{{c.n}}</b>{{c.l}}</li></sc-for></ol><p class="sub" style="margin-top: 18px; font-size: 15px">{{t.warn}}</p><a class="bt k" style="margin-top: 28px" href="products">{{t.all}}</a></div></div>
+<section class="s"><dl class="sa" style="margin: 0"><div><dt>{{t.serves}}</dt><dd>{{t.servesV}}</dd></div><div><dt>{{t.store}}</dt><dd>{{t.storeV}}</dd></div><div><dt>{{t.shelf}}</dt><dd>{{t.shelfV}}</dd></div></dl></section></div>
 </template>
 </body>
 </html>

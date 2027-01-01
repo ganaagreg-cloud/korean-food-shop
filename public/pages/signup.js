@@ -1,20 +1,28 @@
 // Step 1 is an ordinary sign-up. Step 2 asks who is buying, and a company adds its details.
+// People who come from Google have a name and email already, so they get one short page (viaG) instead.
 // Nothing is saved until step 2 is done. The browser's Back button goes from step 2 to step 1.
 const FIRST = ['name', 'phone', 'email', 'pw'];
 let refused = null; // what the server did not accept on step 1
 history.replaceState({ step: 1 }, '');
+const phoneOk = v => /^\d{8}$/.test(v.replace(/\D/g, '').replace(/^976(?=\d{8}$)/, ''));
 
 page({
   name: 'signup',
   title: t => t.aUp,
-  state: { step: 1, org: null, f: { name: '', phone: '', email: '', pw: '', company: '', reg: '' } },
-  start: shop => { if (shop.state.user) shop.leave(shop.next); },
+  state: { step: 1, viaG: new URLSearchParams(location.search).has('google'), org: null, f: { name: '', phone: '', email: '', pw: '', company: '', reg: '' } },
+  start: shop => {
+    const { user, newcomer: n, f } = shop.state;
+    if (user) return shop.leave(shop.next);
+    if (!shop.state.viaG) return;
+    if (!n) return shop.leave('signin?google=failed&next=' + encodeURIComponent(shop.next)); // waited over an hour
+    shop.setState({ f: { ...f, name: n.name } });
+  },
   vals: (shop, t, s) => {
     const f = s.f;
     const check = () => {
       const e = {};
       if (!f.name.trim()) e.name = 'eReq';
-      if (!/^\d{8}$/.test(f.phone.replace(/\D/g, '').replace(/^976(?=\d{8}$)/, ''))) e.phone = 'ePhone';
+      if (!phoneOk(f.phone)) e.phone = 'ePhone';
       if (!f.email.trim()) e.email = 'eReq'; else if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) e.email = 'eMail';
       if (f.pw.length < 8) e.pw = 'ePw';
       return shop.fine(e);
@@ -26,11 +34,24 @@ page({
       scrollTo(0, 0);
       shop.focus('who');
     };
-    const finish = () => {
-      const e = {};
+    const companyErrors = () => ({
+      ...(s.org && !f.company.trim() && { company: 'eReq' }), ...(s.org && !/^\d{7}$/.test(f.reg.trim()) && { reg: 'eReg' }),
+    });
+    const finishG = () => {
+      const e = { ...(!f.name.trim() && { name: 'eReq' }), ...(!phoneOk(f.phone) && { phone: 'ePhone' }), ...companyErrors() };
+      if (!shop.fine(e)) return;
       if (s.org === null) return shop.setState({ msg: 'eWho' });
-      if (s.org && !f.company.trim()) e.company = 'eReq';
-      if (s.org && !/^\d{7}$/.test(f.reg.trim())) e.reg = 'eReg';
+      shop.send(
+        () => api('signup', { google: true, org: s.org, company: f.company, reg: f.reg, name: f.name, phone: f.phone }),
+        x => shop.entered(x),
+        e => {
+          if (e.error === 'google' || e.fields?.email) shop.leave(`signin?google=${e.fields ? 'taken' : 'failed'}&next=` + encodeURIComponent(shop.next));
+          else if (e.fields) shop.fine(e.fields);
+        });
+    };
+    const finish = () => {
+      if (s.org === null) return shop.setState({ msg: 'eWho' });
+      const e = companyErrors();
       if (!shop.fine(e)) return;
       shop.send(
         () => api('signup', { org: s.org, company: f.company, reg: f.reg, name: f.name, phone: f.phone, email: f.email, password: f.pw }),
@@ -42,10 +63,13 @@ page({
         });
     };
     return {
-      one: s.step === 1, two: s.step === 2, ask: shop.next !== 'account', askNo: shop.next === 'account',
+      viaG: s.viaG, steps: !s.viaG, gMail: s.newcomer?.email, finishG: e => { e.preventDefault(); finishG(); },
+      firstG: [[shop.field('name', { ac: 'name' }), shop.field('phone', { type: 'tel', mode: 'tel', ac: 'tel' })]],
+      otherHref: 'signup?next=' + encodeURIComponent(shop.next),
+      one: !s.viaG && s.step === 1, two: !s.viaG && s.step === 2, ask: shop.next !== 'account', askNo: shop.next === 'account',
       stepL: t.stepN.replace('#', s.step), bar: s.step === 1 ? '50%' : '100%',
-      inHref: 'signin' + location.search,
-      fields: s.step === 1 ? [
+      inHref: 'signin?next=' + encodeURIComponent(shop.next),
+      fields: !s.viaG && s.step === 1 ? [
         shop.field('name', { ac: 'name' }), shop.field('phone', { type: 'tel', mode: 'tel', ac: 'tel' }),
         shop.field('email', { type: 'email', mode: 'email', ac: 'email', label: t.mail }), shop.field('pw', { type: 'password', ac: 'new-password', label: t.pwN }),
       ] : [shop.field('company', { ac: 'organization' }), shop.field('reg', { mode: 'numeric' })],

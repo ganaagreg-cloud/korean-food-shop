@@ -2,6 +2,7 @@
 // database through Cloudflare D1's interface, so the same code runs on Cloudflare (cloudflare.js)
 // and on an ordinary server (node.js + sqlite.js).
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { googlePage, googlePerson } from './google.js';
 import { checkPassword, hashPassword } from './password.js';
 
 const DAY = 864e5;
@@ -24,7 +25,7 @@ const emailOf = v => text(v, 200).toLowerCase();
 
 /* ---------- sessions and limits ---------- */
 
-const cookieName = kind => (kind === 'staff' ? 'shop_staff' : 'shop_user');
+const cookieName = kind => 'shop_' + kind; // user, staff, google (on the way to Google), new (back from it)
 const cookie = (kind, value, seconds, secure) =>
   `${cookieName(kind)}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${seconds}${secure ? '; Secure' : ''}`;
 const tokenOf = (c, kind) =>
@@ -114,13 +115,83 @@ async function boot(c) {
   return json({
     settings: { prices: Object.fromEntries(products.map(p => [p.id, p.price])), deliveryFee, bank, seller, contact, address, hours, qpay },
     user: user && userView(user), orders: user ? await ordersOf(c, user) : [],
+    google: !!c.google, newcomer: user ? null : await newcomer(c).then(n => n && { name: n.name, email: n.email }),
   });
 }
 
+/* ---------- Continue with Google ---------- */
+
+const go = (path, cookies = []) => {
+  const headers = new Headers({ location: path, 'cache-control': 'no-store' });
+  for (const x of cookies) headers.append('set-cookie', x);
+  return new Response(null, { status: 302, headers });
+};
+// After signing in, only go to our own pages. The same rule is in public/shop.js.
+const safeNext = n => (/^(checkout|payment|account|order\?no=[A-Z]+-\d+-\d+)$/.test(n) ? n : 'account');
+
+async function newcomer(c) {
+  const token = tokenOf(c, 'new');
+  return token ? c.db.prepare('SELECT * FROM newcomers WHERE token_hash = ? AND expires_at > ?').bind(sha(token), iso()).first() : null;
+}
+
+function googleStart(c) {
+  if (!c.google) return go('/signin');
+  const state = randomBytes(24).toString('base64url'), verifier = randomBytes(32).toString('base64url');
+  const next = safeNext(c.url.searchParams.get('next') || '');
+  return go(googlePage(c.google, c.url, state, verifier),
+    [cookie('google', `${state}.${verifier}.${encodeURIComponent(next)}`, 600, c.secure)]);
+}
+
+async function googleBack(c) {
+  const [state, verifier, kept] = (tokenOf(c, 'google') || '').split('.');
+  const next = safeNext(decodeURIComponent(kept || '')), done = cookie('google', '', 0, c.secure);
+  const again = why => go(`/signin?${new URLSearchParams({ ...(why && { google: why }), next })}`, [done]);
+  const code = c.url.searchParams.get('code');
+  // The state proves that this browser started the sign-in, not another website.
+  if (!c.google || !state || c.url.searchParams.get('state') !== state) return again('failed');
+  if (c.url.searchParams.get('error') === 'access_denied') return again();
+  if (!code) return again('failed');
+
+  let who;
+  try {
+    await limit(c, `google:${c.ip}`, 60, 15);
+    who = await googlePerson(c.google, c.url, code, verifier);
+  } catch (e) { console.error(e); }
+  if (!who) return again('failed');
+
+  let user = await c.db.prepare('SELECT * FROM users WHERE google = ?').bind(who.id).first();
+  if (!user) {
+    user = await c.db.prepare('SELECT * FROM users WHERE email = ?').bind(who.email).first();
+    if (user && (user.google || !who.owns)) return again('taken');
+    // The shop never checked who typed this address at sign-up, but Google did. So the account goes to
+    // Google's person, and the old password and sign-ins, which may be someone else's, stop working.
+    if (user) {
+      await c.db.batch([
+        c.db.prepare("UPDATE users SET google = ?, password = '' WHERE id = ?").bind(who.id, user.id),
+        c.db.prepare("DELETE FROM sessions WHERE kind = 'user' AND owner_id = ?").bind(user.id),
+      ]);
+    }
+  }
+  if (user) return go('/' + next, [done, (await startSession(c, 'user', user.id))['set-cookie']]);
+
+  const token = randomBytes(32).toString('base64url');
+  await c.db.batch([
+    c.db.prepare('DELETE FROM newcomers WHERE expires_at < ? OR google = ?').bind(iso(), who.id),
+    c.db.prepare('INSERT INTO newcomers (token_hash, google, email, name, expires_at) VALUES (?, ?, ?, ?, ?)')
+      .bind(sha(token), who.id, who.email, text(who.name, 100), iso(Date.now() + 36e5)),
+  ]);
+  return go(`/signup?${new URLSearchParams({ google: 'new', next })}`, [done, cookie('new', token, 3600, c.secure)]);
+}
+
+/* ---------- accounts and orders ---------- */
+
 async function signUp(c) {
   const b = c.body, org = b.org !== false;
+  // With Google, the email comes from Google and there is no password.
+  const from = b.google === true ? await newcomer(c) : null;
+  if (b.google === true && !from) throw new Fail(410, 'google');
   const u = {
-    id: randomUUID(), email: emailOf(b.email), org: org ? 1 : 0, company: org ? text(b.company, 200) : '',
+    id: randomUUID(), email: from ? from.email : emailOf(b.email), org: org ? 1 : 0, company: org ? text(b.company, 200) : '',
     reg: org ? text(b.reg, 20) : '', name: text(b.name, 100), phone: digits(b.phone),
   };
   const password = typeof b.password === 'string' ? b.password : '';
@@ -130,15 +201,16 @@ async function signUp(c) {
   if (!u.name) bad.name = 'eReq';
   if (!/^\d{8}$/.test(u.phone)) bad.phone = 'ePhone';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u.email)) bad.email = 'eMail';
-  if (password.length < 8 || password.length > 200) bad.pw = 'ePw';
+  if (!from && (password.length < 8 || password.length > 200)) bad.pw = 'ePw';
   if (Object.keys(bad).length) throw new Fail(422, 'fields', bad);
 
   await limit(c, `signup:${c.ip}`, 20, 60);
-  const hash = await hashPassword(password);
-  const { meta } = await c.db.prepare(`INSERT INTO users (id, email, password, org, company, reg, name, phone, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (email) DO NOTHING`)
-    .bind(u.id, u.email, hash, u.org, u.company, u.reg, u.name, u.phone, iso()).run();
+  const hash = from ? '' : await hashPassword(password);
+  const { meta } = await c.db.prepare(`INSERT INTO users (id, email, password, org, company, reg, name, phone, created_at, google)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`)
+    .bind(u.id, u.email, hash, u.org, u.company, u.reg, u.name, u.phone, iso(), from?.google ?? null).run();
   if (!meta.changes) throw new Fail(409, 'fields', { email: 'eTaken' });
+  if (from) await c.db.prepare('DELETE FROM newcomers WHERE google = ?').bind(from.google).run();
   return json({ user: userView(u), orders: [] }, 201, await startSession(c, 'user', u.id));
 }
 
@@ -275,6 +347,8 @@ const ROUTES = {
   'GET /api/boot': boot,
   'POST /api/signup': signUp,
   'POST /api/signin': signIn,
+  'GET /api/google': googleStart,
+  'GET /api/google/back': googleBack,
   'POST /api/signout': c => endSession(c, 'user'),
   'GET /api/orders': async c => json({ orders: await ordersOf(c, await must(c, 'user')) }),
   'POST /api/orders': placeOrder,
@@ -285,7 +359,7 @@ const ROUTES = {
   'GET /api/staff/orders': staffOrders,
 };
 
-// ctx: { db, ip, secure, settings }
+// ctx: { db, ip, secure, settings, google }
 export async function handle(request, ctx) {
   const c = { ...ctx, request, url: new URL(request.url), body: {} };
   try {

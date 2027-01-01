@@ -71,6 +71,12 @@ const PARTS = {
   aboutTop: `<section class="ah"><img src="images/banner-soup.jpg" alt=""><div class="w"><span>{{t.about}}</span><h1>{{headA}} <i>{{headB}}</i></h1><p>{{headP}}</p></div></section>
 <nav class="at" aria-label="{{t.about}}"><div class="w"><sc-for list="{{tabs}}" as="l"><a href="{{l.href}}" aria-current="{{l.cur}}">{{l.l}}</a></sc-for></div></nav>`,
 
+  // "Continue with Google" above an email form. Empty until the server has its Google keys.
+  google: `<sc-if value="{{google}}"><div class="go"><a class="gb" href="{{goHref}}"><img src="images/google.svg" alt="" width="20" height="20">{{t.goo}}</a><p class="or">{{t.or}}</p></div></sc-if><sc-if value="{{inApp}}"><p class="ia">{{t.gApp}}</p></sc-if>`,
+
+  // Company or individual. Needs kinds.
+  kinds: `<div class="py" role="group" aria-labelledby="who"><sc-for list="{{kinds}}" as="x"><button type="button" class="{{x.cl}}" onClick="{{x.pick}}" disabled="{{x.no}}" aria-pressed="{{x.on}}"><span class="pi"><sc-icon name="{{x.icon}}"></sc-icon></span><span><strong>{{x.l}}</strong><small>{{x.s}}</small></span><span class="rd"></span></button></sc-for></div>`,
+
   // Form fields. Needs fields, made with shop.field().
   fields: `<div class="fm"><sc-for list="{{fields}}" as="x"><div style="grid-column: {{x.span}}"><label for="{{x.id}}">{{x.label}}</label><sc-if value="{{x.isIn}}"><input id="{{x.id}}" type="{{x.type}}" inputmode="{{x.mode}}" autocomplete="{{x.ac}}" value="{{x.v}}" onChange="{{x.set}}" aria-invalid="{{x.bad}}"></sc-if><sc-if value="{{x.isSel}}"><select id="{{x.id}}" options="{{x.opts}}" value="{{x.v}}" onChange="{{x.set}}" aria-invalid="{{x.bad}}"></select></sc-if><span role="alert" class="er">{{x.err}}</span></div></sc-for></div>`,
 

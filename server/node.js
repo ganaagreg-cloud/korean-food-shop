@@ -2,6 +2,8 @@
 // PORT        default 3000
 // HOST        default 127.0.0.1 (this computer only)
 // DATABASE    default data/shop.db
+// GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET turn on "Continue with Google"
+// `npm start` also reads these from a file named .env, if there is one.
 // TRUST_PROXY set to 1 only behind nginx, Caddy or similar that sets X-Forwarded-For and X-Forwarded-Proto
 import { createReadStream, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -9,6 +11,7 @@ import { extname, join, normalize, sep } from 'node:path';
 import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { handle } from './app.js';
+import { googleFrom } from './google.js';
 import settings from './settings.js';
 import { openDatabase } from './sqlite.js';
 
@@ -20,6 +23,7 @@ const HEADERS = readFileSync(join(ROOT, '_headers'), 'utf8').split('\n').filter(
 const MAX_BODY = 100_000;
 
 const db = openDatabase(DATABASE);
+const google = googleFrom(process.env);
 
 function sendFile(req, res, pathname) {
   let path;
@@ -59,8 +63,10 @@ createServer(async (req, res) => {
     if (body === null) { res.writeHead(413, { connection: 'close' }); return res.end(); }
     // The last address in X-Forwarded-For is the one our own proxy added.
     const ip = (TRUST_PROXY && req.headers['x-forwarded-for']?.split(',').pop().trim()) || req.socket.remoteAddress;
-    const answer = await handle(new Request(url, { method: req.method, headers: req.headers, body }), { db, ip, secure, settings });
-    res.writeHead(answer.status, Object.fromEntries(answer.headers));
+    const answer = await handle(new Request(url, { method: req.method, headers: req.headers, body }), { db, ip, secure, settings, google });
+    const cookies = answer.headers.getSetCookie();
+    res.writeHead(answer.status, { ...Object.fromEntries(answer.headers), ...(cookies.length && { 'set-cookie': cookies }) });
+    if (!answer.body) return res.end();
     Readable.fromWeb(answer.body).pipe(res);
   } catch (e) {
     console.error(e);

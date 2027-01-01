@@ -12,6 +12,8 @@ const COLOR = { on: '#221E1B', off: '#6B6560' };
 const PAY = { invoice: 'p0', qpay: 'p1', transfer: 'p3' };
 const STAGE = { cancelled: -1, awaiting: 1, paid: 2, sent: 3, delivered: 4 };
 const ERR = { net: 'eNet', many: 'eMany', price: 'ePrice', wrong: 'badL' };
+// Google refuses to sign people in inside the browsers of Facebook, Instagram and similar apps.
+const IN_APP = /FBAN|FBAV|FB_IAB|Instagram|KAKAOTALK|Line\/|; wv\)/.test(navigator.userAgent);
 const ABOUT = ['about', 'history', 'location'];
 const EMPTY_DRAFT = { dist: '', addr: '', note: '', date: '', agree: false };
 
@@ -74,7 +76,7 @@ class Shop extends ShopBase {
     this.def = def;
     this.state = {
       lang: T[keep('lang')] ? keep('lang') : 'mn', cart: savedCart(),
-      user: null, inn: !!keep('inn'), known: !!keep('known'), orders: [],
+      user: null, inn: !!keep('inn'), known: !!keep('known'), orders: [], google: !!keep('google'), newcomer: null,
       ready: def.needs !== 'user', stuck: false, busy: false, msg: '',
       drawer: false, nav: false, far: false, toast: false, und: null, cp: '', f: {}, err: {}, ...def.state,
     };
@@ -106,8 +108,10 @@ class Shop extends ShopBase {
     use(x.settings);
     keep('settings', x.settings);
     keep('inn', !!x.user);
+    keep('google', !!x.google);
+    if (x.user) keep('known', true);
     if (!x.user && this.def.needs === 'user') return this.toSignIn();
-    this.setState({ user: x.user, inn: !!x.user, orders: x.orders.map(orderOf) });
+    this.setState({ user: x.user, inn: !!x.user, orders: x.orders.map(orderOf), google: !!x.google, newcomer: x.newcomer });
     this.def.start?.(this);
     if (!this.leaving) this.setState({ ready: true });
   }
@@ -119,7 +123,7 @@ class Shop extends ShopBase {
     const here = this.def.name + location.search;
     this.leave(`${this.state.known ? 'signin' : 'signup'}?next=${encodeURIComponent(here)}`);
   }
-  // After signing in, only go to our own pages.
+  // After signing in, only go to our own pages. The same rule is in server/app.js.
   get next() {
     const n = new URLSearchParams(location.search).get('next') || '';
     return /^(checkout|payment|account|order\?no=[A-Z]+-\d+-\d+)$/.test(n) ? n : 'account';
@@ -254,6 +258,7 @@ class Shop extends ShopBase {
       far: s.far, top: () => scrollTo({ top: 0, behavior: 'smooth' }),
       nav: s.nav, openNav: () => { this.setState({ nav: true }); this.focus('nav-x'); },
       drawer: s.drawer, openCart: () => this.openCart(), shut: () => this.shut(),
+      google: s.google && !IN_APP, inApp: s.google && IN_APP, goHref: 'api/google?next=' + encodeURIComponent(this.next),
       toast: s.toast, canUndo: !!s.und, undo: () => { clearTimeout(this.tm); this.setState({ cart: s.und || s.cart, und: null }); },
       products: P.map(p => this.product(p)),
       lines: s.cart.map(x => this.line(x)), picked: picked.map(x => this.line(x)),

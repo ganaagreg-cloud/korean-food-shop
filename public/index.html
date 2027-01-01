@@ -6,7 +6,7 @@
 <title>Солонгос хоол, 2–3 минутад бэлэн | K-AMT</title>
 <meta name="description" content="Солонгос хоол, халаахад бэлэн. K-AMT K-Food онлайн дэлгүүр.">
 <link rel="icon" href="images/icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,500..600;1,8..60,500..600&family=Golos+Text:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="shop.css">
 <script src="runtime.js" defer blocking="render"></script>
 <script src="texts.js" defer blocking="render"></script>
@@ -18,22 +18,12 @@
 <body>
 <div id="shop"></div>
 <template id="page">
-<section class="hr">
-<picture><source media="(max-width: 640px)" srcset="images/banner-ribs-phone.jpg"><img src="images/banner-ribs.jpg" alt="" fetchpriority="high"></picture>
-<div class="w"><h1><span>{{t.h1a}}</span> <i>{{t.h1b}}</i></h1><p>{{t.heroS}}</p><div class="hb"><a class="bt k" href="products">{{t.pick}}<sc-icon name="arrow" size="20"></sc-icon></a><a class="bt lt" href="guide">{{t.cook}}</a></div></div>
-</section>
-<section class="tb"><ul class="w">
-<li><sc-icon name="pot" size="28"></sc-icon><span><strong>{{t.f1}}</strong><small>{{t.c3}}</small></span></li>
-<li><sc-icon name="people" size="28"></sc-icon><span><strong>{{t.f2}}</strong><small>1300–1500 {{gr}}</small></span></li>
-<li><sc-icon name="calendar" size="28"></sc-icon><span><strong>{{t.f3}}</strong><small>{{t.sh12}}</small></span></li>
-<li><sc-icon name="invoice" size="28"></sc-icon><span><strong>{{t.f4}}</strong><small>{{t.forC}}</small></span></li>
-</ul></section>
-<section class="w s1"><div class="hx"><div><h2 class="h2">{{t.pA}} <i>{{t.pB}}</i></h2><p class="sub">{{t.pS}}</p></div><sc-if value="{{example}}"><p class="mute">{{t.exN}}</p></sc-if></div><div class="gr"><sc-for list="{{products}}" as="p"><sc-part name="card"></sc-part></sc-for></div></section>
-<section class="w s rv"><div class="sp"><img src="images/soup-dish.jpg" alt="" loading="lazy"><div><h2 class="h2">{{t.gA}} <i>{{t.gB}}</i></h2><ol class="li"><sc-for list="{{cook}}" as="c"><li><b>{{c.n}}</b>{{c.l}}</li></sc-for></ol></div></div></section>
-<section class="w s rv"><div class="duo">
-<a href="company"><img src="images/packs-lineup.jpg" alt="" loading="lazy"><span><strong>{{t.cA}} <i>{{t.cB}}</i></strong><small>{{t.tpS}}</small></span><b><sc-icon name="arrow" size="20"></sc-icon></b></a>
-<a href="about"><img src="images/hang-dish.jpg" alt="" loading="lazy"><span><strong>{{t.abA}} <i>{{t.abB}}</i></strong><small>{{t.about}}</small></span><b><sc-icon name="arrow" size="20"></sc-icon></b></a>
-</div></section>
+<div class="w top"><h1>{{t.h1a}} <span>{{t.h1b}}</span></h1><sc-if value="{{example}}"><p class="mute">{{t.exN}}</p></sc-if></div>
+<div class="gr four"><sc-for list="{{products}}" as="p"><sc-part name="card"></sc-part></sc-for></div>
+<section class="w s pk"><img src="images/packs-lineup.jpg" alt="{{t.packT}}" loading="lazy"><div><h2>{{t.gA}} {{t.gB}}</h2><p class="say">{{t.heroS}}</p><a class="tx" href="guide">{{t.cook}}</a></div>
+<dl class="kv"><div><dt>{{t.serves}}</dt><dd>{{t.servesV}}</dd></div><div><dt>{{t.shelf}}</dt><dd>{{t.shelfV}}</dd></div><div><dt>{{t.store}}</dt><dd>{{t.storeV}}</dd></div></dl></section>
+<section class="w s two2"><div><h2>{{t.cA}} {{t.cB}}</h2><p>{{t.cS}}</p><a class="bt" href="company">{{t.forC}}</a></div>
+<div><h2>{{t.abA}} {{t.abB}}</h2><p>{{t.abP1}}</p><a class="bt" href="about">{{t.about}}</a></div></section>
 </template>
 </body>
 </html>

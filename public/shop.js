@@ -15,6 +15,7 @@ const ERR = { net: 'eNet', many: 'eMany', price: 'ePrice', wrong: 'badL' };
 // Google refuses to sign people in inside the browsers of Facebook, Instagram and similar apps.
 const IN_APP = /FBAN|FBAV|FB_IAB|Instagram|KAKAOTALK|Line\/|; wv\)/.test(navigator.userAgent);
 const ABOUT = ['about', 'history', 'location'];
+const MENU_ICONS = { products: 'bowl', guide: 'pot', company: 'company', about: 'people', track: 'truck', delivery: 'invoice' };
 const EMPTY_DRAFT = { dist: '', addr: '', note: '', date: '', agree: false };
 
 async function api(path, body) {
@@ -260,7 +261,7 @@ class Shop extends ShopBase {
   renderVals() {
     const s = this.state, t = this.t, here = this.def.name, picked = this.picked, bill = this.bill(picked);
     const link = ([k, l]) => ({
-      l, href: k, cur: here === k ? 'page' : 'false', cl: here === k || (k === 'products' && here === 'product') || (k === 'about' && ABOUT.includes(here)) ? 'is-on' : '',
+      l, href: k, icon: MENU_ICONS[k], more: k === 'products' && here !== 'products', cur: here === k ? 'page' : 'false', cl: here === k || (k === 'products' && here === 'product') || (k === 'about' && ABOUT.includes(here)) ? 'is-on' : '',
     });
     const main = [['products', t.shop], ['guide', t.cook], ['company', t.forC], ['about', t.about]].map(link);
     const help = [['track', t.track], ['delivery', t.dpT]].map(link);

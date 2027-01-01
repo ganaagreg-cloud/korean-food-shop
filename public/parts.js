@@ -8,6 +8,12 @@ const ICONS = {
   minus: '<path d="M5 12h14"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  down: '<path d="M6 9.5l6 6 6-6"/>',
+  truck: '<path d="M3 6.500h11v10H3zM14 10h3.800l3.200 3.300v3.200h-7"/><circle cx="7.500" cy="17.500" r="1.900" fill="#fff"/><circle cx="17.300" cy="17.500" r="1.900" fill="#fff"/>',
+  phone: '<path d="M7.500 4l2.300 4.200-1.900 1.700c1 2.600 3.100 4.700 5.800 5.800l1.700-1.900 4.200 2.300c0 2.200-1.600 3.900-3.700 3.900C10 20 4 14 4 7.700 4 5.600 5.500 4 7.500 4z"/>',
+  pin: '<path d="M12 20.500c4-4.200 6.300-7.400 6.300-10.300a6.300 6.300 0 0 0-12.600 0c0 2.900 2.300 6.100 6.300 10.300z"/><circle cx="12" cy="10.200" r="2.300"/>',
+  clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/>',
+  bowl: '<path d="M3.5 11.500h17c0 4-2.600 6.700-5.500 7.800v1.200H9v-1.200c-2.900-1.100-5.500-3.800-5.500-7.800zM10 8.500L19.500 3M13 8.500l7.500-3"/>',
   menu: '<path d="M4 8h16M4 16h16"/>',
   bin: '<path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10.5 10.5v5.5M13.5 10.5v5.5"/>',
   bag: '<path d="M5 8h14l-1 12.5H6L5 8z"/><path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5"/>',
@@ -26,12 +32,13 @@ const PARTS = {
   shell: `
 <div lang="{{htmlLang}}" class="{{ko}}">
 <header class="hd"><div class="w">
-<nav class="nv" aria-label="{{t.menu}}"><sc-for list="{{links}}" as="l"><a class="nl {{l.cl}}" aria-current="{{l.cur}}" href="{{l.href}}">{{l.l}}</a></sc-for></nav>
 <a class="logo" href="./"><img src="images/logo.webp" width="107" height="96" alt="K-AMT K-Food, {{t.home}}"></a>
-<div class="tl2"><div class="lg" role="group" aria-label="{{t.lang}}"><sc-for list="{{langs}}" as="l"><button onClick="{{l.pick}}" aria-pressed="{{l.on}}">{{l.l}}</button></sc-for></div>
-<a class="nl ac2" href="{{acHref}}">{{acL}}</a>
-<button id="cart-b" class="cb" onClick="{{openCart}}" aria-label="{{t.basket}}: {{count}}">{{t.basket}}<b>{{count}}</b></button>
-<button id="nav-b" class="mb" onClick="{{openNav}}">{{t.menu}}</button></div>
+<div class="tl2"><a class="ha tk" href="track"><sc-icon name="truck" size="22"></sc-icon>{{t.track}}</a><a class="ha ac2" href="{{acHref}}"><sc-icon name="person" size="22"></sc-icon>{{acL}}</a>
+<div class="lg" role="group" aria-label="{{t.lang}}"><sc-for list="{{langs}}" as="l"><button onClick="{{l.pick}}" aria-pressed="{{l.on}}">{{l.l}}</button></sc-for></div></div>
+<div class="br"><button id="nav-b" class="mb" onClick="{{openNav}}"><sc-icon name="menu" size="22"></sc-icon>{{t.menu}}</button>
+<nav class="nv" aria-label="{{t.menu}}"><sc-for list="{{links}}" as="l"><div class="ni"><a class="na {{l.cl}}" aria-current="{{l.cur}}" href="{{l.href}}"><sc-icon name="{{l.icon}}" size="21"></sc-icon>{{l.l}}<sc-if value="{{l.more}}"><sc-icon name="down" size="16"></sc-icon></sc-if></a>
+<sc-if value="{{l.more}}"><div class="mg"><div class="w"><sc-for list="{{products}}" as="p"><a href="{{p.href}}"><img src="{{p.card}}" alt="" loading="lazy"><strong>{{p.name}}</strong><span>{{p.g}}, {{t.servesV}}</span></a></sc-for></div></div></sc-if></div></sc-for></nav>
+<button id="cart-b" class="cb" onClick="{{openCart}}" aria-label="{{t.basket}}: {{count}}"><sc-icon name="bag" size="22"></sc-icon>{{t.basket}}<b>{{count}}</b></button></div>
 </div></header>
 
 <main><sc-if value="{{ready}}"><sc-part name="page"></sc-part></sc-if><sc-if value="{{stuck}}"><div class="w"><p role="alert" class="msg" style="padding: 64px 0; text-align: center">{{t.eNet}}</p></div></sc-if></main>
@@ -39,13 +46,13 @@ const PARTS = {
 <footer><div class="w ft"><div><a class="logo" href="./"><img src="images/logo.webp" width="89" height="80" alt="K-AMT K-Food, {{t.home}}"></a><p class="tg">{{t.abA}} {{t.abB}}</p></div>
 <nav aria-label="{{t.fShop}}"><h2>{{t.fShop}}</h2><sc-for list="{{links}}" as="l"><a class="nl" href="{{l.href}}">{{l.l}}</a></sc-for></nav>
 <nav aria-label="{{t.fHelp}}"><h2>{{t.fHelp}}</h2><sc-for list="{{help}}" as="l"><a class="nl" href="{{l.href}}">{{l.l}}</a></sc-for><a class="nl" href="{{acHref}}">{{acL}}</a></nav>
-<div><h2>{{t.hp}}</h2><p>{{t.contact}}</p><p>{{t.adrV}}</p><p>{{t.hrsV}}</p></div></div></footer>
+<div><h2>{{t.hp}}</h2><p class="fi"><sc-icon name="phone" size="20"></sc-icon><span>{{t.contact}}</span></p><p class="fi"><sc-icon name="pin" size="20"></sc-icon><span>{{t.adrV}}</span></p><p class="fi"><sc-icon name="clock" size="20"></sc-icon><span>{{t.hrsV}}</span></p></div></div></footer>
 
 <sc-if value="{{far}}"><button class="up" onClick="{{top}}" aria-label="{{t.upT}}"><sc-icon name="up" size="22"></sc-icon></button></sc-if>
 <div role="status"><sc-if value="{{toast}}"><div class="toast"><span>{{t.added}}</span><button onClick="{{openCart}}">{{t.view}}</button></div></sc-if><sc-if value="{{canUndo}}"><div class="toast u"><span>{{t.gone}}</span><button onClick="{{undo}}">{{t.undo}}</button></div></sc-if></div>
 
 <sc-if value="{{nav}}"><div><button class="sc" tabindex="-1" aria-label="{{t.close}}" onClick="{{shut}}"></button><div class="sd" role="dialog" aria-modal="true" aria-label="{{t.menu}}" style="padding: 18px 24px"><div style="display: flex; justify-content: space-between; align-items: center"><div class="lg" role="group" aria-label="{{t.lang}}"><sc-for list="{{langs}}" as="l"><button onClick="{{l.pick}}" aria-pressed="{{l.on}}">{{l.l}}</button></sc-for></div><button id="nav-x" class="ic" onClick="{{shut}}" aria-label="{{t.close}}"><sc-icon name="close"></sc-icon></button></div>
-<nav class="mn"><sc-for list="{{links}}" as="l"><a href="{{l.href}}" aria-current="{{l.cur}}">{{l.l}}</a></sc-for></nav><nav class="mn m2"><sc-for list="{{help}}" as="l"><a href="{{l.href}}" aria-current="{{l.cur}}">{{l.l}}</a></sc-for><a href="{{acHref}}">{{acL}}</a></nav></div></div></sc-if>
+<nav class="mn"><sc-for list="{{links}}" as="l"><a href="{{l.href}}" aria-current="{{l.cur}}"><sc-icon name="{{l.icon}}" size="24"></sc-icon>{{l.l}}</a></sc-for></nav><nav class="mn m2"><sc-for list="{{help}}" as="l"><a href="{{l.href}}" aria-current="{{l.cur}}"><sc-icon name="{{l.icon}}" size="22"></sc-icon>{{l.l}}</a></sc-for><a href="{{acHref}}"><sc-icon name="person" size="22"></sc-icon>{{acL}}</a></nav></div></div></sc-if>
 
 <sc-if value="{{drawer}}"><div><button class="sc" tabindex="-1" aria-label="{{t.close}}" onClick="{{shut}}"></button><div class="sd" role="dialog" aria-modal="true" aria-label="{{t.basket}}"><div style="display: flex; justify-content: space-between; align-items: center; padding: 18px 16px 14px 24px; border-bottom: 1px solid #E4E2E0"><h2 style="font-size: 27px">{{t.basket}} <span class="mute">{{count}}</span></h2><button id="cart-x" class="ic" onClick="{{shut}}" aria-label="{{t.close}}"><sc-icon name="close"></sc-icon></button></div>
 <div style="flex: 1; overflow: auto; padding: 0 24px"><sc-if value="{{noCart}}"><sc-part name="empty"></sc-part></sc-if>

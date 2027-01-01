@@ -29,6 +29,7 @@ Everything is saved in `data/shop.db`. To start again with an empty shop, stop i
 | `server/app.js` | Accounts, orders and closing invoices |
 | `server/node.js`, `sqlite.js` | Runs the shop on an ordinary computer or server |
 | `server/cloudflare.js`, `wrangler.jsonc` | Runs the same shop on Cloudflare |
+| `index.html`, `.nojekyll` | Only for the GitHub Pages preview: they make its link open `public/`. That preview has no server, so prices, sign-up and orders do not work there |
 | `migrations/` | The database tables. To change them, add a new numbered file |
 
 To add a product, add it to `products` in `server/settings.js` and, with the same `id`, to the list `P` near the top of `public/shop.js`.

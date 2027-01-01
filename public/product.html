@@ -18,16 +18,23 @@
 <body>
 <div id="shop"></div>
 <template id="page">
-<div class="w"><nav class="cr"><a href="./">{{t.home}}</a><span>/</span><a href="products">{{t.shop}}</a><span>/</span><span class="mute">{{cur.name}}</span></nav>
-<section class="dt"><div><div class="bi"><img class="p {{phP}}" src="{{cur.pack}}" alt="{{cur.name}}, {{t.packT}}"><img class="d {{phD}}" src="{{cur.dish}}" alt="{{cur.name}}, {{t.dishT}}"><div class="ga"><button onClick="{{flip}}" aria-label="{{t.prvS}}"><sc-icon name="left" size="20"></sc-icon></button><button onClick="{{flip}}" aria-label="{{t.nxtS}}"><sc-icon name="right" size="20"></sc-icon></button></div></div>
-<div class="th" role="group" aria-label="{{t.thumb}}"><sc-for list="{{photos}}" as="x"><button class="{{x.cl}}" onClick="{{x.pick}}" aria-pressed="{{x.on}}" aria-label="{{x.l}}"><img src="{{x.src}}" alt=""></button></sc-for></div></div>
-<div><span class="kr" style="font-size: 16px">{{cur.sub}}</span><h1 style="font-size: clamp(30px, 3vw, 42px); margin: 4px 0 12px">{{cur.name}}</h1><p class="mute" style="font-size: 17px">{{cur.desc}}</p>
-<p style="margin-top: 22px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px"><strong class="num" style="font-size: 27px; font-weight: 600; color: #221E1B">{{cur.price}}</strong><span class="mute">{{cur.g}}, {{t.ex}}</span></p>
-<div class="by"><div class="st"><sc-part name="count"></sc-part></div><button class="bt k" onClick="{{add}}"><span>{{t.addS}} · <span class="{{p.rc}}">{{curSum}}</span></span></button><button class="bt o" onClick="{{buy}}">{{t.buy}}</button></div>
-<div class="tri"><div><span><sc-icon name="pot" size="24"></sc-icon></span><strong>{{t.f1}}</strong>{{t.mins}} {{t.minU}}</div><div><span><sc-icon name="people" size="24"></sc-icon></span><strong>{{t.serves}}</strong>{{t.servesV}}</div><div><span><sc-icon name="calendar" size="24"></sc-icon></span><strong>{{t.shelf}}</strong>{{t.sh12}}</div></div>
-<sc-for list="{{faq}}" as="q"><div class="ac {{q.cl}}"><button onClick="{{q.pick}}" aria-expanded="{{q.on}}" aria-controls="{{q.id}}">{{q.h}}<sc-icon name="plus" size="22"></sc-icon></button><div class="ab" id="{{q.id}}"><div><sc-if value="{{q.txt}}"><p>{{q.s}}</p></sc-if><sc-if value="{{q.nut}}"><div><p class="mute">{{t.nutH}}</p><sc-for list="{{cur.nutrition}}" as="r"><div style="display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #E9E6E2"><span>{{r.k}}</span><strong style="font-variant-numeric: tabular-nums">{{r.v}}</strong></div></sc-for></div></sc-if></div></div></div></sc-for></div></section>
+<div class="w"><nav class="cr"><a href="./">{{t.home}}</a><span>/</span><a href="products">{{t.shop}}</a><span class="la">/</span><span class="mute la">{{cur.name}}</span></nav>
+<section class="dt"><div class="lf"><div class="bi"><img class="d {{phD}}" src="{{cur.dish}}" alt="{{cur.name}}, {{t.dishT}}"><img class="p {{phP}}" src="{{cur.pack}}" alt="{{cur.name}}, {{t.packT}}"><div class="ga"><button onClick="{{flip}}" aria-label="{{t.prvS}}"><sc-icon name="left" size="20"></sc-icon></button><button onClick="{{flip}}" aria-label="{{t.nxtS}}"><sc-icon name="right" size="20"></sc-icon></button></div></div>
+<div class="th" role="group" aria-label="{{t.thumb}}"><sc-for list="{{photos}}" as="x"><button class="{{x.cl}}" onClick="{{x.pick}}" aria-pressed="{{x.on}}"><img src="{{x.src}}" alt=""><span>{{x.l}}</span></button></sc-for></div></div>
+<div><h1 style="font-size: clamp(32px, 3.2vw, 46px)">{{cur.name}}</h1><p class="kr" style="font-size: 17px; margin-top: 6px">{{cur.sub}}</p>
+<p class="pp"><strong class="num {{cur.pcl}}">{{cur.price}}</strong><sc-if value="{{example}}"><span class="mute">{{t.ex}}</span></sc-if></p>
+<div class="tg2 big2"><span><sc-icon name="people" size="20"></sc-icon>{{t.servesV}}</span><span><sc-icon name="bag" size="20"></sc-icon>{{cur.g}}</span><span><sc-icon name="pot" size="20"></sc-icon>{{t.c3}}</span></div>
+<p style="font-size: 17px">{{cur.desc}}</p>
+<div class="by"><div class="qt"><strong>{{t.qty}}</strong><div class="st"><sc-part name="count"></sc-part></div><strong class="num tt {{p.rc}}">{{curSum}}</strong></div><button id="buy" class="bt k wide" onClick="{{add}}"><sc-icon name="bag" size="20"></sc-icon>{{t.add}}</button><button class="bt o wide" onClick="{{buy}}">{{t.buy}}</button></div>
+<ul class="as"><li><sc-icon name="invoice" size="22"></sc-icon><span>{{t.notNow}}</span></li><li><sc-icon name="check" size="22"></sc-icon><span>{{t.dl1}} <a href="delivery">{{t.dpT}}</a></span></li></ul></div></section>
+<section class="s"><h2 class="h2">{{t.info}}</h2><div class="nf">
+<div><h3>{{t.cook}}</h3><ol class="li"><sc-for list="{{cook}}" as="c"><li><b>{{c.n}}</b>{{c.l}}</li></sc-for></ol><p class="mute">{{t.warn}}</p></div>
+<div><h3>{{t.ingr}}</h3><ul class="ig"><sc-for list="{{ingr}}" as="x"><li>{{x}}</li></sc-for></ul><div class="al"><strong>{{t.alg}}</strong><p>{{cur.alg}}</p></div></div>
+<div><h3>{{t.nut}} <small class="mute">{{t.nutH}}</small></h3><dl class="kv"><sc-for list="{{cur.nutrition}}" as="r"><div><dt>{{r.k}}</dt><dd>{{r.v}}</dd></div></sc-for></dl></div>
+<div><h3>{{t.store}}</h3><dl class="kv"><div><dt>{{t.tmp}}</dt><dd>{{t.storeV}}</dd></div><div><dt>{{t.shelf}}</dt><dd>{{t.shelfV}}</dd></div><div><dt>{{t.aft}}</dt><dd>{{t.aftV}}</dd></div><div><dt>{{t.maker}}</dt><dd>{{t.makerV}}</dd></div></dl><p class="mute">{{t.dmg}}</p></div>
+</div></section>
 <section class="s"><div class="hx"><h2 class="h2">{{t.other}}</h2></div><div class="gr"><sc-for list="{{others}}" as="p"><sc-part name="card"></sc-part></sc-for></div></section>
-</div>
+<sc-part name="bar"></sc-part></div>
 </template>
 </body>
 </html>

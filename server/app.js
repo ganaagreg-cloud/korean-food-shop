@@ -110,9 +110,9 @@ async function ordersOf(c, user) {
 
 async function boot(c) {
   const user = await whoIs(c, 'user');
-  const { products, deliveryFee, bank, seller, contact, address, hours, qpay } = c.settings;
+  const { products, deliveryFee, bank, seller, contact, address, hours, returns, examplePrices, qpay } = c.settings;
   return json({
-    settings: { prices: Object.fromEntries(products.map(p => [p.id, p.price])), deliveryFee, bank, seller, contact, address, hours, qpay },
+    settings: { prices: Object.fromEntries(products.map(p => [p.id, p.price])), deliveryFee, bank, seller, contact, address, hours, returns, examplePrices, qpay },
     user: user && userView(user), orders: user ? await ordersOf(c, user) : [],
   });
 }

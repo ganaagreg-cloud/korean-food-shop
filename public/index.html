@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Солонгос хоол, халаахад бэлэн | K-AMT</title>
+<title>Солонгос хоол, 2–3 минутад бэлэн | K-AMT</title>
 <meta name="description" content="Солонгос хоол, халаахад бэлэн. K-AMT K-Food онлайн дэлгүүр.">
 <link rel="icon" href="images/icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,500..600;1,8..60,500..600&family=Golos+Text:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;600&display=swap">
@@ -19,22 +19,20 @@
 <div id="shop"></div>
 <template id="page">
 <section class="hr">
-<picture class="{{sl1}}"><source media="(max-width: 640px)" srcset="images/banner-ribs-phone.jpg"><img src="images/banner-ribs.jpg" alt=""></picture>
-<picture class="{{sl2}}"><source media="(max-width: 640px)" srcset="images/banner-soup-phone.jpg"><img src="images/banner-soup.jpg" alt=""></picture>
-<div class="w"><h1><span>{{h1a}}</span> <i>{{h1b}}</i></h1><p>{{h1S}}</p><div><a class="bt lt" href="products">{{t.all}}<sc-icon name="arrow" size="20"></sc-icon></a></div>
-<div class="do"><button onClick="{{d1}}" aria-pressed="{{o1}}" aria-label="{{t.slideN}} 1"></button><button onClick="{{d2}}" aria-pressed="{{o2}}" aria-label="{{t.slideN}} 2"></button></div></div>
+<picture><source media="(max-width: 640px)" srcset="images/banner-ribs-phone.jpg"><img src="images/banner-ribs.jpg" alt="" fetchpriority="high"></picture>
+<div class="w"><h1><span>{{t.h1a}}</span> <i>{{t.h1b}}</i></h1><p>{{t.heroS}}</p><div class="hb"><a class="bt k" href="products">{{t.pick}}<sc-icon name="arrow" size="20"></sc-icon></a><a class="bt lt" href="guide">{{t.cook}}</a></div></div>
 </section>
-<section class="w" style="padding-top: 64px"><div class="fx">
-<div><span><sc-icon name="pot" size="26"></sc-icon></span><h3>{{t.f1}}</h3><p>{{t.f1s}}</p></div>
-<div><span><sc-icon name="people" size="26"></sc-icon></span><h3>{{t.f2}}</h3><p>{{t.f2s}}</p></div>
-<div><span><sc-icon name="calendar" size="26"></sc-icon></span><h3>{{t.f3}}</h3><p>{{t.f3s}}</p></div>
-<div><span><sc-icon name="invoice" size="26"></sc-icon></span><h3>{{t.f4}}</h3><p>{{t.f4s}}</p></div>
-</div></section>
-<section class="w s rv"><div class="pl"><div><h2 class="h2">{{t.pA}} <i>{{t.pB}}</i></h2><p class="sub">{{t.pS}}</p><div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 26px"><a class="bt k" href="products">{{t.see2}}<sc-icon name="arrow" size="20"></sc-icon></a><div style="display: flex; gap: 10px"><button class="ar" onClick="{{railL}}" aria-label="{{t.pv}}"><sc-icon name="left" size="20"></sc-icon></button><button class="ar" onClick="{{railR}}" aria-label="{{t.nx}}"><sc-icon name="right" size="20"></sc-icon></button></div></div></div>
-<div class="rl" id="rail"><sc-for list="{{products}}" as="p"><sc-part name="card"></sc-part></sc-for></div></div></section>
+<section class="tb"><ul class="w">
+<li><sc-icon name="pot" size="28"></sc-icon><span><strong>{{t.f1}}</strong><small>{{t.c3}}</small></span></li>
+<li><sc-icon name="people" size="28"></sc-icon><span><strong>{{t.f2}}</strong><small>1300–1500 {{gr}}</small></span></li>
+<li><sc-icon name="calendar" size="28"></sc-icon><span><strong>{{t.f3}}</strong><small>{{t.sh12}}</small></span></li>
+<li><sc-icon name="invoice" size="28"></sc-icon><span><strong>{{t.f4}}</strong><small>{{t.forC}}</small></span></li>
+</ul></section>
+<section class="w s1"><div class="hx"><div><h2 class="h2">{{t.pA}} <i>{{t.pB}}</i></h2><p class="sub">{{t.pS}}</p></div><sc-if value="{{example}}"><p class="mute">{{t.exN}}</p></sc-if></div><div class="gr"><sc-for list="{{products}}" as="p"><sc-part name="card"></sc-part></sc-for></div></section>
+<section class="w s rv"><div class="sp"><img src="images/soup-dish.jpg" alt="" loading="lazy"><div><h2 class="h2">{{t.gA}} <i>{{t.gB}}</i></h2><ol class="li"><sc-for list="{{cook}}" as="c"><li><b>{{c.n}}</b>{{c.l}}</li></sc-for></ol></div></div></section>
 <section class="w s rv"><div class="duo">
-<a href="guide"><img src="images/soup-dish.jpg" alt=""><span><strong>{{t.gA}} <i>{{t.gB}}</i></strong><small>{{t.f1s}}</small></span><b><sc-icon name="arrow" size="20"></sc-icon></b></a>
-<a href="company"><img src="images/packs-lineup.jpg" alt=""><span><strong>{{t.cA}} <i>{{t.cB}}</i></strong><small>{{t.tpS}}</small></span><b><sc-icon name="arrow" size="20"></sc-icon></b></a>
+<a href="company"><img src="images/packs-lineup.jpg" alt="" loading="lazy"><span><strong>{{t.cA}} <i>{{t.cB}}</i></strong><small>{{t.tpS}}</small></span><b><sc-icon name="arrow" size="20"></sc-icon></b></a>
+<a href="about"><img src="images/hang-dish.jpg" alt="" loading="lazy"><span><strong>{{t.abA}} <i>{{t.abB}}</i></strong><small>{{t.about}}</small></span><b><sc-icon name="arrow" size="20"></sc-icon></b></a>
 </div></section>
 </template>
 </body>

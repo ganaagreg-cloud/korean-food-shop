@@ -18,7 +18,7 @@
 <body>
 <div id="shop"></div>
 <template id="page">
-<div class="w"><div class="hh"><div><h1>{{t.pA}} <i>{{t.pB}}</i></h1><p class="sub">{{t.pS}}</p></div><p class="mute">{{t.allN}} {{nAll}}</p></div><div class="gr"><sc-for list="{{products}}" as="p"><sc-part name="card"></sc-part></sc-for>
+<div class="w"><div class="hh"><div><h1>{{t.pA}} <i>{{t.pB}}</i></h1><p class="sub">{{t.pS}}</p></div><sc-if value="{{example}}"><p class="mute">{{t.exN}}</p></sc-if></div><div class="gr"><sc-for list="{{products}}" as="p"><sc-part name="card"></sc-part></sc-for>
 </div></div>
 </template>
 </body>

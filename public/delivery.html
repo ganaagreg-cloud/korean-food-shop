@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Хүргэлт, буцаалт | K-AMT</title>
+<meta name="description" content="Солонгос хоол, халаахад бэлэн. K-AMT K-Food онлайн дэлгүүр.">
+<link rel="icon" href="images/icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,500..600;1,8..60,500..600&family=Golos+Text:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;600&display=swap">
+<link rel="stylesheet" href="shop.css">
+<script src="runtime.js" defer blocking="render"></script>
+<script src="texts.js" defer blocking="render"></script>
+<script src="products.js" defer blocking="render"></script>
+<script src="parts.js" defer blocking="render"></script>
+<script src="shop.js" defer blocking="render"></script>
+<script src="pages/delivery.js" defer blocking="render"></script>
+</head>
+<body>
+<div id="shop"></div>
+<template id="page">
+<div class="w"><div class="hh"><div><h1>{{t.dpA}} <i>{{t.dpB}}</i></h1><p class="sub">{{t.dpS}}</p></div></div>
+<div class="dv"><sc-for list="{{parts}}" as="x"><section><h2>{{x.h}}</h2><div><sc-for list="{{x.p}}" as="y"><p>{{y}}</p></sc-for><sc-if value="{{x.k}}"><dl class="kv"><div><dt>{{x.k}}</dt><dd>{{x.v}}</dd></div></dl></sc-if></div></section></sc-for>
+<section><h2>{{t.hp}}</h2><div><p>{{t.contact}}</p><p>{{t.hrsV}}</p></div></section></div>
+<a class="bt k" style="margin-top: 40px" href="products">{{t.all}}<sc-icon name="arrow" size="20"></sc-icon></a></div>
+</template>
+</body>
+</html>

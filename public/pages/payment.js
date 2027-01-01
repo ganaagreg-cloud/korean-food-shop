@@ -42,7 +42,7 @@ page({
         l: t[k], s: k === 'p1' && !SET.qpay ? t.later : t[k + 's'], no: k === 'p1' && !SET.qpay, icon: { p0: 'invoice', p1: 'qr', p3: 'bank' }[k],
         on: s.pay === k, cl: s.pay === k ? 'is-on' : '', pick: () => shop.setState({ pay: k }),
       })),
-      payDoc: s.pay === 'p0', payQr: s.pay === 'p1', payBank: s.pay === 'p3',
+      payDoc: s.pay === 'p0', payQr: s.pay === 'p1', later: s.pay !== 'p1', next: t.pn.map((l, i) => ({ l, n: i + 1 })),
       inv: {
         no: t.noAfter, at: today, buyer: u.org ? u.company : u.name, reg: u.reg, hasReg: u.org,
         lines: picked.map(x => shop.line(x)), fee: SET.deliveryFee ? money(SET.deliveryFee) : '', total: money(bill.total),

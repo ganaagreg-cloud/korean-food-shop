@@ -12,6 +12,7 @@ const COLOR = { on: '#221E1B', off: '#6B6560' };
 const PAY = { invoice: 'p0', qpay: 'p1', transfer: 'p3' };
 const STAGE = { cancelled: -1, awaiting: 1, paid: 2, sent: 3, delivered: 4 };
 const ERR = { net: 'eNet', many: 'eMany', price: 'ePrice', wrong: 'badL' };
+const ABOUT = ['about', 'history', 'location'];
 const EMPTY_DRAFT = { dist: '', addr: '', note: '', date: '', agree: false };
 
 async function api(path, body) {
@@ -52,7 +53,7 @@ const orderOf = o => ({
 
 // Prices, delivery fee, bank account and contact come from server/settings.js.
 // Unknown ones stay as the [placeholders] in texts.js.
-let SET = { prices: {}, deliveryFee: null, bank: null, seller: null, contact: null, qpay: false };
+let SET = { prices: {}, deliveryFee: null, bank: null, seller: null, contact: null, address: null, hours: null, qpay: false };
 const blank = Object.fromEntries(Object.keys(T).map(l => [l, { ...T[l] }]));
 function use(settings) {
   SET = settings;
@@ -61,6 +62,8 @@ function use(settings) {
     bankb: SET.bank || blank[l].bankb,
     sellerV: SET.seller || blank[l].makerV,
     contact: SET.contact || blank[l].contact,
+    adrV: SET.address || blank[l].adrV,
+    hrsV: SET.hours || blank[l].hrsV,
     kMeS: SET.qpay ? blank[l].p1 + ' / ' + blank[l].p3 : blank[l].kMeS,
   });
 }
@@ -215,6 +218,14 @@ class Shop extends ShopBase {
       tick: () => this.setState({ cart: this.state.cart.map(c => (c.id === x.id ? { ...c, on: !c.on } : c)) }),
     };
   }
+  // For the "aboutTop" piece.
+  aboutTop(headA, headB, headP) {
+    const t = this.t;
+    return {
+      headA, headB, headP,
+      tabs: [['about', t.abT], ['history', t.hiT], ['location', t.loT]].map(([href, l]) => ({ href, l, cur: href === this.def.name ? 'page' : 'false' })),
+    };
+  }
   steps(n) {
     const t = this.t;
     return [t.s1, t.s2, t.s3, t.s4].map((l, i) => ({ l, n: i + 1, more: i < 3, cur: i + 1 === n ? 'step' : 'false' }));
@@ -236,8 +247,8 @@ class Shop extends ShopBase {
       t, htmlLang: s.lang, ko: s.lang === 'ko' ? 'ko' : '', ready: s.ready, stuck: s.stuck,
       busy: s.busy, msg: s.msg ? t[s.msg] : '',
       langs: [['mn', 'MN'], ['ko', 'KR'], ['en', 'EN']].map(([k, l]) => ({ l, on: k === s.lang, pick: () => this.setState({ lang: k }) })),
-      links: [['products', t.shop], ['guide', t.cook], ['company', t.forC], ['track', t.track]].map(([k, l]) => ({
-        l, href: k, cur: here === k ? 'page' : 'false', cl: here === k || (k === 'products' && here === 'product') ? 'is-on' : '',
+      links: [['about', t.about], ['products', t.shop], ['guide', t.cook], ['company', t.forC], ['track', t.track]].map(([k, l]) => ({
+        l, href: k, cur: here === k ? 'page' : 'false', cl: here === k || (k === 'products' && here === 'product') || (k === 'about' && ABOUT.includes(here)) ? 'is-on' : '',
       })),
       acL: s.inn ? t.acc : s.known ? t.aIn : t.aUp, acHref: s.inn ? 'account' : s.known ? 'signin' : 'signup',
       far: s.far, top: () => scrollTo({ top: 0, behavior: 'smooth' }),

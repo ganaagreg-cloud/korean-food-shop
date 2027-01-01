@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Хаяг | K-AMT</title>
+<meta name="description" content="Солонгос хоол, халаахад бэлэн. K-AMT K-Food онлайн дэлгүүр.">
+<link rel="icon" href="images/icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,500..600;1,8..60,500..600&family=Golos+Text:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;600&display=swap">
+<link rel="stylesheet" href="shop.css">
+<script src="runtime.js" defer blocking="render"></script>
+<script src="texts.js" defer blocking="render"></script>
+<script src="products.js" defer blocking="render"></script>
+<script src="parts.js" defer blocking="render"></script>
+<script src="shop.js" defer blocking="render"></script>
+<script src="pages/location.js" defer blocking="render"></script>
+</head>
+<body>
+<div id="shop"></div>
+<template id="page">
+<sc-part name="aboutTop"></sc-part>
+<section class="w s"><div class="lo"><dl><sc-for list="{{rows}}" as="r"><div><dt>{{r.k}}</dt><dd>{{r.v}}</dd></div></sc-for></dl><div class="ph">{{t.mapV}}</div></div></section>
+</template>
+</body>
+</html>

@@ -67,6 +67,10 @@ const PARTS = {
   // What is being ordered, beside the delivery and payment pages.
   picked: `<h2 style="font-size: 20px; margin-bottom: 8px">{{t.yours}}</h2><div style="padding-bottom: 18px"><sc-for list="{{picked}}" as="p"><div style="display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 8px 0"><img src="{{p.pack}}" alt="" style="width: 56px; height: 56px; object-fit: contain; background: #FFFFFF; border-radius: 8px; padding: 4px"><span style="line-height: 1.3">{{p.name}} <span class="mute num">× {{p.q}}</span></span><span class="num">{{p.sum}}</span></div></sc-for></div><sc-part name="sums"></sc-part>`,
 
+  // Top of the three about pages: picture, title and tabs. Needs headA, headB, headP and tabs.
+  aboutTop: `<section class="ah"><img src="images/banner-soup.jpg" alt=""><div class="w"><span>{{t.about}}</span><h1>{{headA}} <i>{{headB}}</i></h1><p>{{headP}}</p></div></section>
+<nav class="at" aria-label="{{t.about}}"><div class="w"><sc-for list="{{tabs}}" as="l"><a href="{{l.href}}" aria-current="{{l.cur}}">{{l.l}}</a></sc-for></div></nav>`,
+
   // Form fields. Needs fields, made with shop.field().
   fields: `<div class="fm"><sc-for list="{{fields}}" as="x"><div style="grid-column: {{x.span}}"><label for="{{x.id}}">{{x.label}}</label><sc-if value="{{x.isIn}}"><input id="{{x.id}}" type="{{x.type}}" inputmode="{{x.mode}}" autocomplete="{{x.ac}}" value="{{x.v}}" onChange="{{x.set}}" aria-invalid="{{x.bad}}"></sc-if><sc-if value="{{x.isSel}}"><select id="{{x.id}}" options="{{x.opts}}" value="{{x.v}}" onChange="{{x.set}}" aria-invalid="{{x.bad}}"></select></sc-if><span role="alert" class="er">{{x.err}}</span></div></sc-for></div>`,
 

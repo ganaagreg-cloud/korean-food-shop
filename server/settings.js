@@ -12,6 +12,8 @@ export default {
   bank: null, // for example 'Хаан банк, 5000 000 000, Компанийн нэр ХХК'
   seller: null, // for example '«Нэр» ХХК, РД 1234567'
   contact: null, // for example '7700 0000, info@example.mn'
+  address: null, // for example 'Сүхбаатар дүүрэг, 1-р хороо, ...'
+  hours: null, // for example 'Даваа–Баасан, 09:00–18:00'
   qpay: false, // QPay is not connected yet
 
   orderPrefix: 'KA', // order numbers look like KA-270101-001

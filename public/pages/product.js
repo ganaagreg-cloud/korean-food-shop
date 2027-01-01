@@ -10,11 +10,13 @@ else page({
     const cur = shop.product(item), set = qty => shop.setState({ qty: Math.max(1, Math.min(999, qty)) });
     const price = SET.prices[item.id], curSum = price == null ? t.prS : money(price * s.qty);
     const add = () => { shop.add(item.id, s.qty); shop.openCart(); };
+    const pics = [['dish', item.card, t.dishT], ['table', item.table, t.tabT], ['pack', item.pack, t.packT]].filter(x => x[1]);
+    const turn = by => shop.setState({ photo: pics[(pics.findIndex(x => x[0] === s.photo) + by + pics.length) % pics.length][0] });
     return {
       cur, others: P.filter(p => p !== item).map(p => shop.product(p)),
-      phP: s.photo === 'pack' ? 'is-on' : '', phD: s.photo === 'dish' ? 'is-on' : '',
-      flip: () => shop.setState({ photo: s.photo === 'pack' ? 'dish' : 'pack' }),
-      photos: [['dish', item.card, t.dishT], ['pack', item.pack, t.packT]].map(([k, src, l]) => ({ l, src, on: s.photo === k, cl: s.photo === k ? 'is-on' : '', pick: () => shop.setState({ photo: k }) })),
+      phP: s.photo === 'pack' ? 'is-on' : '', phD: s.photo === 'dish' ? 'is-on' : '', phT: s.photo === 'table' ? 'is-on' : '', table: item.table || '', many: item.table ? 'th3' : '',
+      back: () => turn(-1), next: () => turn(1),
+      photos: pics.map(([k, src, l]) => ({ l, src, on: s.photo === k, cl: s.photo === k ? 'is-on' : '', pick: () => shop.setState({ photo: k }) })),
       // `p` is what the − number + piece works on: here the amount to add, not the basket.
       p: { q: s.qty, rc: roll(s.qty), idP: '', inc: () => set(s.qty + 1), dec: () => set(s.qty - 1), put: e => set(countOf(e)) },
       curSum, add, barV: curSum, barL: t.addS, barGo: add, barNo: false,

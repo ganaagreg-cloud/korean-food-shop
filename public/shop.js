@@ -234,10 +234,10 @@ class Shop extends ShopBase {
     };
   }
   // For the "aboutTop" piece.
-  aboutTop(headA, headB, headP) {
+  aboutTop(headA, headB, headP, pic) {
     const t = this.t;
     return {
-      headA, headB, headP,
+      headA, headB, headP, topPic: pic ? `images/${pic}.webp` : '',
       tabs: [['about', t.abT], ['history', t.hiT], ['location', t.loT]].map(([href, l]) => ({ href, l, cur: href === this.def.name ? 'page' : 'false' })),
     };
   }

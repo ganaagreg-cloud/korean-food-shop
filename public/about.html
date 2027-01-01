@@ -19,11 +19,12 @@
 <div id="shop"></div>
 <template id="page">
 <sc-part name="aboutTop"></sc-part>
-<section class="w s"><div class="sp ab1"><div><p class="big">{{t.abP1}}</p><p class="sub" style="margin-top: 22px; font-size: 17px">{{t.abP2}}</p></div><img src="images/chicken-dish.jpg" alt=""></div></section>
-<section class="w s rv"><h2 class="h2">{{t.waA}} <i>{{t.waB}}</i></h2><ol class="wy"><sc-for list="{{way}}" as="x"><li><img src="{{x.img}}" alt=""><b>{{x.n}}</b><h3>{{x.h}}</h3><p>{{x.s}}</p></li></sc-for></ol></section>
-<section class="sf s2"><div class="w"><h2 class="h2">{{t.saA}} <i>{{t.saB}}</i></h2><div class="fx t3"><sc-for list="{{safe}}" as="x"><div><span><sc-icon name="{{x.icon}}" size="26"></sc-icon></span><h3>{{x.h}}</h3><p>{{x.s}}</p></div></sc-for></div></div></section>
-<section class="w s rv"><div class="sp"><img src="images/hang-dish.jpg" alt=""><div><h2 class="h2">{{t.paA}} <i>Saebich</i></h2><p class="sub" style="font-size: 17px; margin-top: 18px">{{t.paP}}</p><a class="bt" style="margin-top: 28px" href="history">{{t.paL}}<sc-icon name="arrow" size="20"></sc-icon></a></div></div></section>
-<section class="w s rv"><div class="en"><h2 class="h2">{{t.endA}} <i>{{t.endB}}</i></h2><div><a class="bt k" href="products">{{t.all}}<sc-icon name="arrow" size="20"></sc-icon></a><a class="bt" href="location">{{t.loA}} {{t.loB}}</a></div></div></section>
+<section class="w s abh"><div><p class="big">{{t.abP1}}</p><p>{{t.abP2}}</p></div><img src="images/chicken-bowl-close.webp" width="648" height="432" alt=""></section>
+<section class="w s rv wd"><h2>{{t.waA}} {{t.waB}}</h2><ol class="wy"><sc-for list="{{way}}" as="x"><li><img src="{{x.img}}" alt="" loading="lazy"><h3>{{x.n}}. {{x.h}}</h3><p>{{x.s}}</p></li></sc-for></ol></section>
+<section class="w s rv wd"><h2>{{t.saA}} {{t.saB}}</h2><div class="kt"><sc-for list="{{kitchen}}" as="x"><figure><img src="{{x.img}}" width="768" height="468" alt="" loading="lazy"><figcaption>{{x.l}}</figcaption></figure></sc-for></div><p class="cap">{{t.phS}}</p>
+<dl class="sa"><sc-for list="{{safe}}" as="x"><div><dt>{{x.h}}</dt><dd>{{x.s}}</dd></div></sc-for></dl></section>
+<section class="w s rv wd"><figure class="fa"><img src="images/factory.webp" width="1919" height="840" alt="" loading="lazy"><figcaption class="cap">{{t.facC}}</figcaption></figure><div class="pa"><h2>{{t.paA}} Saebich</h2><div><p>{{t.paP}}</p><a class="bt" href="history">{{t.paL}}</a></div></div></section>
+<section class="w s coh"><h2>{{t.endA}} {{t.endB}}</h2><a class="bt k" href="products">{{t.all}}</a></section>
 </template>
 </body>
 </html>

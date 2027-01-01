@@ -9,7 +9,7 @@ const P=[
  mn:['Гахайн махтай ясны шөл','Гахайн нурууны ястай өтгөрүүлж баяжуулсан амтат солонгос уламжлалт шөл','Гахайн нурууны яс, төмс, перилла навч, ногоон сонгино, цагаан гаа'],
  ko:['백감자탕','돼지 등뼈를 진하게 우려낸 한국 전통 탕','돼지 등뼈, 감자, 깻잎, 대파, 생강'],
  en:['White pork bone soup','Rich and flavorful traditional Korean pork back-bone soup','Pork loin, potatoes, perilla leaves, green onions, ginger']},
-{id:'chicken',bowl:B+'chicken-bowl.webp',kr:'닭도리탕',g:1500,dish:B+'chicken-dish.jpg',card:B+'chicken-card.webp',soy:true,pack:B+'chicken-pack.webp',n:['101.50','6.34','5.12','7.52','1.14'],
+{id:'chicken',bowl:B+'chicken-bowl.webp',kr:'닭도리탕',g:1500,dish:B+'chicken-pot.webp',card:B+'chicken-pot.webp',table:B+'chicken-table-close.webp',soy:true,pack:B+'chicken-pack.webp',n:['101.50','6.34','5.12','7.52','1.14'],
  mn:['Тагтуритан','Чихэрлэг амт, халуун ногооны төгс зохицол','Тахианы мах, давс, гучужан, гучугару, бөөрөнхий сонгино'],
  ko:['닭도리탕','달콤함과 매콤함이 어우러진 닭볶음','닭고기, 고춧가루, 고추장, 간장, 마늘, 설탕'],
  en:['Tagdoritang, spicy chicken stew','The perfect blend of sweetness and Korean heat','Chicken, gochugaru, gochujang, soy sauce, garlic, sugar']},

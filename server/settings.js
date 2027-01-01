@@ -14,6 +14,6 @@ export default {
   contact: null, // for example '7700 0000, info@example.mn'
   qpay: false, // QPay is not connected yet
 
-  orderPrefix: 'SB',
+  orderPrefix: 'KA', // order numbers look like KA-270101-001
   districts: ['Баянзүрх', 'Баянгол', 'Сүхбаатар', 'Чингэлтэй', 'Хан-Уул', 'Сонгинохайрхан', 'Налайх', 'Багануур', 'Багахангай'],
 };

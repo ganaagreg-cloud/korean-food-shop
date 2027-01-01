@@ -1,182 +1,262 @@
-const SK={on:{bd:'#BF3A2B',soft:'#FFFFFF'},off:{bd:'#E0DCD7',soft:'transparent'},cur:'#221E1B',dim:'#6B6560',bad:'#BF3A2B',line:'#CFCAC4',buy:'form'};
-const B='images/';
-// Prices, delivery fee, bank account and contact come from server/settings.js.
-let SET={prices:{},deliveryFee:null,bank:null,seller:null,contact:null,qpay:false};
-const PAY={invoice:'p0',qpay:'p1',transfer:'p3'},STG={cancelled:-1,awaiting:1,paid:2,sent:3,delivered:4};
-const P=[
-{id:'soup',bowl:B+'soup-bowl.webp',kr:'백감자탕',g:1500,dish:B+'soup-dish.jpg',pack:B+'soup-pack.webp',n:['101.50','6.34','5.12','7.52','1.14'],
- mn:['Гахайн махтай ясны шөл','Гахайн нурууны ястай өтгөрүүлж баяжуулсан амтат солонгос уламжлалт шөл','Гахайн нурууны яс, төмс, перилла навч, ногоон сонгино, цагаан гаа'],
- ko:['백감자탕','돼지 등뼈를 진하게 우려낸 한국 전통 탕','돼지 등뼈, 감자, 깻잎, 대파, 생강'],
- en:['White pork bone soup','Rich and flavorful traditional Korean pork back-bone soup','Pork loin, potatoes, perilla leaves, green onions, ginger']},
-{id:'chicken',bowl:B+'chicken-bowl.webp',kr:'닭도리탕',g:1500,dish:B+'chicken-dish.jpg',pack:B+'chicken-pack.webp',n:['101.50','6.34','5.12','7.52','1.14'],
- mn:['Тагтуритан','Чихэрлэг амт, халуун ногооны төгс зохицол','Тахианы мах, давс, гучужан, гучугару, бөөрөнхий сонгино'],
- ko:['닭도리탕','달콤함과 매콤함이 어우러진 닭볶음','닭고기, 고춧가루, 고추장, 간장, 마늘, 설탕'],
- en:['Tagdoritang, spicy chicken stew','The perfect blend of sweetness and Korean heat','Chicken, gochugaru, gochujang, soy sauce, garlic, sugar']},
-{id:'ribs',bowl:B+'ribs-bowl.webp',kr:'돼지갈비찜',g:1300,dish:B+'ribs-dish.jpg',pack:B+'ribs-pack.webp',n:['92.10','9.40','4.96','2.48','1.30'],
- mn:['Гахайн амталсан хавирга','Гахайн хавиргатай, зөөлөн чанаж болгосон амтат солонгос уламжлалт хоол','Гахайн хавирга, төмс, бөөрөнхий сонгино, ногоон сонгино, нухсан сармис'],
- ko:['돼지갈비찜','달콤짭조름하게 졸인 부드러운 돼지갈비','돼지갈비, 감자, 양파, 대파, 다진 마늘'],
- en:['Seasoned pork ribs','Sweet and savory Korean braised pork ribs','Pork ribs, potatoes, onions, green onions, mashed garlic']},
-{id:'hang',bowl:B+'hang-bowl.webp',kr:'뼈해장국',g:1500,dish:B+'hang-dish.jpg',pack:B+'hang-pack.webp',n:['92.10','9.40','4.96','2.48','1.30'],
- mn:['Бёхэжангүг','Жинхэнэ солонгос амтыг танд мэдрүүлнэ','Солонгос шар буурцгийн жан, цагаан гаа, сармис, бөөрөнхий сонгино, ногоон сонгино'],
- ko:['뼈해장국','정통 한국의 맛 그대로','한국 간장, 생강, 마늘, 양파, 대파'],
- en:['Pork bone hangover soup','The authentic taste of Korea','Korean soy sauce, ginger, garlic, onion, green onion']}];
-const T={
-mn:{gone:"Сагснаас хаслаа",undo:"Буцаах",sh12:"12 сар",tpS:"Байгууллагын захиалгыг нэхэмжлэхээр төлж болно",qtyS:"Тоо",h1a:"Солонгос хоол,",h1b:"халаахад бэлэн",h2a:"Нэг савлагаа",h2b:"3⁠–⁠4 хүнд",h2s:"Ердийн нөхцөлд 12 сар хадгалагдана.",pA:"Манай",pB:"бүтээгдэхүүн",pS:"Автоклаваар ариутгасан, халаахад бэлэн дөрвөн хоол.",gA:"Хэрхэн",gB:"бэлтгэх вэ",cA:"Байгууллагаар",cB:"захиалах",cS:"Компанийн мэдээллээ нэг удаа бичээд, төлбөрөө нэхэмжлэхээр дансаар шилжүүлнэ.",forC:"Байгууллагад",o1:"Хоол, тоо ширхэгээ сонгоно",o2:"Байгууллагын мэдээллээ бичнэ",o3:"Нэхэмжлэхийг дансаар төлнө",o4:"Хаягтаа хүргүүлж авна",f4:"Нэхэмжлэхээр төлнө",f4s:"Байгууллага дансаар шилжүүлнэ.",kOrg:"Байгууллага",kOrgS:"Нэхэмжлэхээр төлнө",kMe:"Хувь хүн",kMeS:"QPay эсвэл дансаар",company:"Байгууллагын нэр",reg:"Регистрийн дугаар",contactP:"Холбоо барих хүн",emailR:"Нэхэмжлэх хүлээн авах и-мэйл",eReg:"7 оронтой регистрийн дугаар оруулна уу",eMail:"И-мэйл хаягаа шалгана уу",p0:"Нэхэмжлэх",p0s:"И-мэйлээр хүлээн аваад дансаар шилжүүлнэ",send:"Захиалга илгээх",inv:"Нэхэмжлэх",invP:"Урьдчилж харах",seller:"Нэхэмжлэгч",buyer:"Төлөгч",bank:"Данс",item:"Бүтээгдэхүүн",noN:"Дугаар",atN:"Огноо",noAfter:"Захиалга илгээмэгц гарна",ref:"Гүйлгээний утгад нэхэмжлэхийн дугаараа бичнэ үү.",buyT:"Захиалагч",doneI:"Захиалгыг хүлээн авлаа",doneIS:"Нэхэмжлэхийг таны и-мэйл рүү илгээнэ. Төлбөр ормогц захиалга хүргэлтийн компанид очно.",doneB:"Төлбөрөө дансаар шилжүүлнэ үү. Төлбөр ормогц захиалга хүргэлтийн компанид очно.",shipW:"Хүргэлтийн компанид очих мэдээлэл",si:["Захиалга хүлээн авсан", "Нэхэмжлэх илгээсэн", "Төлбөр орсон", "Хүргэлтийн компанид илгээсэн", "Хүргэгдсэн"],sb:["Захиалга хүлээн авсан", "Төлбөр хүлээж байна", "Төлбөр орсон", "Хүргэлтийн компанид илгээсэн", "Хүргэгдсэн"],pv:"Өмнөх",nx:"Дараах",slideN:"Зураг",heroT2:"Нэг савлагаа, гурваас дөрвөн хүн",q2:"Хүргэлт",a2:"Захиалга баталгаажмагц таны нэр, утас, хаяг хүргэлтийн компанид автоматаар очно. Захиалгын дугаараараа явцыг нь шалгана.",a3:"QPay, банкны карт, дансны шилжүүлгээс сонгоно.",before:"Захиалахын өмнө",dishT:"Хоол",allN:"Нийт",other:"Бусад бүтээгдэхүүн",yours:"Таны захиалга",view:"Сагс харах",did:"Нэмлээ",upT:"Дээш буцах",thumb:"Зураг сонгох",addS:"Сагслах",see2:"Бүгдийг харах",prvS:"Өмнөх зураг",nxtS:"Дараагийн зураг",home:'Нүүр',shop:'Бүтээгдэхүүн',basket:'Сагс',track:'Захиалга шалгах',
-heroT:'Солонгос хоол, халаахад бэлэн',heroS:'3⁠–⁠4 хүний порцтой савлагаа. Тогоонд хийж 2⁠–⁠3 минут буцалгаад л болно.',
-all:'Бүх бүтээгдэхүүн',see:'Дэлгэрэнгүй',add:'Сагслах',buy:'Шууд захиалах',cont:'Үргэлжлүүлэн үзэх',order:'Захиалах',del:'Устгах',selAll:'Бүгдийг сонгох',delSel:'Сонгосныг устгах',next:'Төлбөр рүү',back:'Буцах',pay:'Төлөх',ok:'Нүүр хуудас',close:'Хаах',
-qty:'Тоо ширхэг',weight:'Жин',serves:'Порц',servesV:'3⁠–⁠4 хүн',store:'Хадгалах',storeV:'+1°C ~ +20°C, ердийн нөхцөлд',shelf:'Хугацаа',shelfV:'Үйлдвэрлэснээс хойш 12 сар',ingr:'Орц',maker:'Үйлдвэрлэгч',makerV:'«Эм Си Шинэ Итгэл» ХХК, Улаанбаатар',ex:'жишээ үнэ',
-info:'Мэдээлэл',cook:'Хэрэглэх арга',nut:'Шим тэжээл',nutH:'100 г тутамд',
-c1:'Савлагаанаас гаргана',c2:'Тогоо эсвэл зориулалтын саванд хийнэ',c3:'2⁠–⁠3 минут буцалгана',warn:'Савлагаатай нь богино долгионы зууханд хийж болохгүй. Харшил үүсгэх орц байгаа эсэхийг шалгана уу.',
-n:['Илчлэг, ккал','Уураг, г','Тослог, г','Нүүрс ус, г','Давс, г'],
-s1:'Сагс',s2:'Захиалгын мэдээлэл',s3:'Төлбөр',s4:'Баталгаажсан',
-who:'Хүлээн авагч',where:'Хүргэлтийн хаяг',name:'Нэр',phone:'Утас',email:'И-мэйл (заавал биш)',dist:'Дүүрэг',addr:'Хороо, байр, орц, тоот',note:'Жолоочид өгөх тэмдэглэл',date:'Хүргүүлэх өдөр',asap:'Аль болох эрт',choose:'Сонгоно уу',agree:'Хувийн мэдээллээ хүргэлтийн компанид дамжуулахыг зөвшөөрч байна',
-eReq:'Энэ талбарыг бөглөнө үү',ePhone:'8 оронтой дугаар оруулна уу',eAgree:'Үргэлжлүүлэхийн тулд зөвшөөрнө үү',
-payT:'Төлбөрийн хэлбэр',p1:'QPay',p1s:'Банкны аппаар QR уншуулна',p2:'Банкны карт',p2s:'Картын мэдээллээ банкны хуудсанд оруулна',p3:'Дансаар шилжүүлэх',p3s:'Захиалгын дугаараа гүйлгээний утгад бичнэ',qr:'QR код энд гарна',cardb:'Банкны төлбөрийн хуудас энд нээгдэнэ',bankb:'[Банк, дансны дугаар]',demo:'Загвар: бодит төлбөр хийгдэхгүй',
-sub:'Барааны дүн',fee:'Хүргэлт',feeV:'[хүргэлтийн үнэ]',total:'Нийт дүн',
-empty:'Сагс хоосон байна',emptyS:'Хоолоо сонгоод «Сагслах» дээр дарна уу.',added:'Сагсанд нэмэгдлээ',
-doneT:'Захиалга баталгаажлаа',doneS:'Захиалгын мэдээлэл хүргэлтийн компанид автоматаар илгээгдлээ.',no:'Захиалгын дугаар',items:'Захиалсан бараа',ship:'Хүргэлтийн компанид илгээсэн мэдээлэл',method:'Төлбөр',tw:'Нийт жин',status:'Хүргэлтийн явц',
-st:['Захиалга хүлээн авсан','Төлбөр төлөгдсөн','Хүргэлтийн компанид илгээсэн','Хүргэлтэд гарсан','Хүргэгдсэн'],
-trT:'Захиалга шалгах',trS:'Захиалгын дугаар, утасны дугаараа оруулна уу.',find:'Шалгах',nf:'Ийм захиалга олдсонгүй. Дугаараа шалгана уу.',
-f1:'Халаахад бэлэн',f1s:'2⁠–⁠3 минут буцалгаад ширээндээ тавина.',f2:'3⁠–⁠4 хүний порц',f2s:'Нэг савлагаа 1300⁠–⁠1500 г.',f3:'Ердийн нөхцөлд хадгална',f3s:'Автоклаваар ариутгасан, 12 сар хадгалагдана.',
-h1:'Сагсална',h2:'Хаягаа бичнэ',h3:'Төлнө',h4:'Гэрт хүргэнэ',how:'Захиалга хэрхэн явагддаг вэ',contact:'[Утас, и-мэйл]',soon:'Шинэ бүтээгдэхүүн',photo:'Зураг',menu:'Цэс',mins:'2⁠–⁠3',minU:'минут буцалгана',sheet:'Захиалгын хуудас',sheetS:'Хэдэн савлагаа авахаа тэмдэглээд хаягаа бичнэ үү.',tapT:'Ширээн дээрх хоол дээр дарж нэмнэ үү',mark:'Тоо',lang:'Хэл',prv:'Өмнөх хоол',nxt:'Дараагийн хоол',turn:'Ширээг чирж эргүүлээрэй',boxT:'Хайрцгаа өөрөө бүрдүүлээрэй',boxS:'Савлагаа нэмэхэд хайрцагт орно. Хүргэлтийн шошго таны бичсэнээр бөглөгдөнө.',box:'Таны хайрцаг',lab:'Хүргэлтийн шошго',from:'Илгээгч',pcs:'ш',packT:'Савлагаа',fromPack:'Савлагаанаас ширээнд',light:'Гэрэл асаах',rec:'Баримт',ordT:'Захиалга өгөх',more:'Доор үргэлжилнэ',acc:"Миний бүртгэл",aUp:"Бүртгүүлэх",aIn:"Нэвтрэх",aS:"Бүртгүүлснээр захиалга өгч, нэхэмжлэх болон захиалгын явцаа хардаг болно.",ask:"Захиалга өгөхийн тулд бүртгүүлэх эсвэл нэвтэрнэ үү. Сагс тань хадгалагдсан байгаа.",mail:"И-мэйл",pw:"Нууц үг",pwN:"Нууц үг (8-аас дээш тэмдэгт)",ePw:"8-аас дээш тэмдэгт оруулна уу",badL:"И-мэйл эсвэл нууц үг буруу байна. Бүртгэлгүй бол эхлээд бүртгүүлнэ үү.",out:"Гарах",myO:"Миний захиалгууд",noO:"Одоогоор захиалга алга.",det:"Бүртгэлийн мэдээлэл",refT:"Гүйлгээний утгад бичих дугаар",refS:"Дансаар шилжүүлэхдээ зөвхөн энэ дугаарыг гүйлгээний утгад бичнэ үү. Энэ дугаараар төлбөрийг тань таньж, нэхэмжлэхийг хаана.",cp:"Хуулах",cpd:"Хуулсан",amt:"Шилжүүлэх дүн",chk:"Банкинд орсон төлбөрийг манай ажилтан шалгаж баталгаажуулна.",doneP:"Төлбөр баталгаажлаа",donePS:"Нэхэмжлэх хаагдсан. Захиалга удахгүй хүргэлтийн компанид очно.",si:["Захиалга хүлээн авсан", "Төлбөр хүлээж байна", "Төлбөр баталгаажсан", "Хүргэлтийн компанид илгээсэн", "Хүргэгдсэн"],o1:"Байгууллагаа бүртгүүлнэ",o2:"Хоол, тоо ширхэгээ сонгоно",o3:"Нэхэмжлэхийн дугаараар шилжүүлнэ",cS:"Нэг удаа бүртгүүлээд, төлбөрөө нэхэмжлэхийн дугаараар дансаар шилжүүлнэ.",doneIS:"Доорх дугаарыг гүйлгээний утгад бичээд дансаар шилжүүлнэ үү. Төлбөр баталгаажмагц захиалга хүргэлтийн компанид очно.",doneB:"Доорх дугаарыг гүйлгээний утгад бичээд дансаар шилжүүлнэ үү. Төлбөр баталгаажмагц захиалга хүргэлтийн компанид очно.",p0s:"Нэхэмжлэхийн дугаараар дансаар шилжүүлнэ",s2:"Хүргэлтийн мэдээлэл"},
-ko:{gone:"장바구니에서 뺐습니다",undo:"되돌리기",sh12:"12개월",tpS:"기업 주문은 청구서로 결제할 수 있습니다",qtyS:"수량",h1a:"한국 요리,",h1b:"데우기만 하면 완성",h2a:"한 팩으로",h2b:"3~4인분",h2s:"상온에서 12개월 보관됩니다.",pA:"우리",pB:"제품",pS:"고압 멸균해 데우기만 하면 되는 네 가지 요리.",gA:"조리",gB:"방법",cA:"기업",cB:"주문",cS:"회사 정보를 입력하고 청구서를 받아 계좌이체로 결제하세요.",forC:"기업 주문",o1:"요리와 수량 선택",o2:"회사 정보 입력",o3:"청구서를 계좌이체로 결제",o4:"주소로 배송",f4:"청구서 결제",f4s:"기업은 계좌이체로 결제합니다.",kOrg:"기업",kOrgS:"청구서로 결제",kMe:"개인",kMeS:"QPay 또는 계좌이체",company:"회사명",reg:"등록번호",contactP:"담당자",emailR:"청구서 받을 이메일",eReg:"7자리 등록번호를 입력하세요",eMail:"이메일 주소를 확인하세요",p0:"청구서",p0s:"이메일로 받아 계좌이체",send:"주문 보내기",inv:"청구서",invP:"미리보기",seller:"공급자",buyer:"구매자",bank:"계좌",item:"제품",noN:"번호",atN:"날짜",noAfter:"주문 후 발급됩니다",ref:"이체 메모에 청구서 번호를 적어 주세요.",buyT:"주문자",doneI:"주문이 접수되었습니다",doneIS:"청구서를 이메일로 보내 드립니다. 입금이 확인되면 주문이 배송업체로 전달됩니다.",doneB:"계좌로 이체해 주세요. 입금이 확인되면 주문이 배송업체로 전달됩니다.",shipW:"배송업체로 전달될 정보",si:["주문 접수", "청구서 발송", "입금 확인", "배송업체 전송", "배송 완료"],sb:["주문 접수", "입금 대기", "입금 확인", "배송업체 전송", "배송 완료"],pv:"이전",nx:"다음",slideN:"사진",heroT2:"한 팩으로 온 가족 한 끼",q2:"배송",a2:"주문이 확정되면 성명, 연락처, 주소가 배송업체로 자동 전송됩니다. 주문번호로 진행 상황을 확인하세요.",a3:"QPay, 카드, 계좌이체 중에서 선택하세요.",before:"주문 전 안내",dishT:"요리",allN:"총",other:"다른 제품",yours:"주문 내역",view:"장바구니 보기",did:"담았습니다",upT:"맨 위로",thumb:"사진 선택",addS:"담기",see2:"전체 보기",prvS:"이전 사진",nxtS:"다음 사진",home:'홈',shop:'제품',basket:'장바구니',track:'주문 조회',
-heroT:'데우기만 하면 완성되는 한국 요리',heroS:'한 팩에 3~4인분. 냄비에 붓고 2~3분만 끓이세요.',
-all:'모든 제품',see:'상세보기',add:'장바구니 담기',buy:'바로 구매',cont:'쇼핑 계속하기',order:'주문하기',del:'삭제',selAll:'전체 선택',delSel:'선택 삭제',next:'결제하기',back:'이전',pay:'결제',ok:'홈으로',close:'닫기',
-qty:'수량',weight:'중량',serves:'분량',servesV:'3~4인분',store:'보관',storeV:'+1°C ~ +20°C 상온',shelf:'소비기한',shelfV:'제조일로부터 12개월',ingr:'원재료',maker:'제조사',makerV:'MC Shine Itgel Co., Ltd, 울란바토르',ex:'예시 가격',
-info:'상세정보',cook:'조리 방법',nut:'영양정보',nutH:'100g당',
-c1:'포장에서 꺼냅니다',c2:'냄비나 전용 용기에 담습니다',c3:'2~3분간 끓입니다',warn:'포장째 전자레인지에 넣지 마세요. 알레르기 유발 성분이 있는지 확인하세요.',
-n:['열량, kcal','단백질, g','지방, g','탄수화물, g','염분, g'],
-s1:'장바구니',s2:'주문서 작성',s3:'결제하기',s4:'주문완료',
-who:'받는 분',where:'배송지',name:'성명',phone:'휴대폰',email:'이메일 (선택)',dist:'구',addr:'동, 건물, 출입구, 호수',note:'배송 메시지',date:'희망 배달일',asap:'빠른 배송',choose:'선택하세요',agree:'배송업체에 개인정보를 전달하는 데 동의합니다',
-eReq:'필수 입력 항목입니다',ePhone:'8자리 번호를 입력하세요',eAgree:'계속하려면 동의해 주세요',
-payT:'결제 수단',p1:'QPay',p1s:'은행 앱으로 QR 스캔',p2:'카드',p2s:'은행 결제창에서 카드 정보 입력',p3:'계좌이체',p3s:'이체 메모에 주문번호 입력',qr:'QR 코드 표시 영역',cardb:'은행 결제창이 여기에 열립니다',bankb:'[은행, 계좌번호]',demo:'시안: 실제 결제되지 않습니다',
-sub:'상품 금액',fee:'배송비',feeV:'[배송비]',total:'총 주문 금액',
-empty:'장바구니가 비어 있습니다',emptyS:'요리를 고르고 장바구니에 담아 주세요.',added:'장바구니에 담았습니다',
-doneT:'주문이 완료되었습니다',doneS:'주문 정보가 배송업체로 자동 전송되었습니다.',no:'주문번호',items:'주문 상품',ship:'배송업체로 전송된 정보',method:'결제',tw:'총 중량',status:'배송 현황',
-st:['주문 접수','결제 완료','배송업체 전송','배송 중','배송 완료'],
-trT:'주문 조회',trS:'주문번호와 휴대폰 번호를 입력하세요.',find:'조회',nf:'주문을 찾을 수 없습니다. 번호를 확인하세요.',
-f1:'데우면 완성',f1s:'2~3분 끓여 바로 식탁에.',f2:'3~4인분',f2s:'한 팩 1300⁠~⁠1500g.',f3:'상온 보관',f3s:'고압 멸균, 12개월 보관.',
-h1:'담기',h2:'주소 입력',h3:'결제',h4:'집으로 배송',how:'주문은 이렇게 진행됩니다',contact:'[전화, 이메일]',soon:'새 제품',photo:'사진',menu:'메뉴',mins:'2~3',minU:'분만 끓이면 끝',sheet:'주문서',sheetS:'원하는 수량을 표시하고 주소를 적어 주세요.',tapT:'상 위의 요리를 누르면 담깁니다',mark:'수량',lang:'언어',prv:'이전 요리',nxt:'다음 요리',turn:'상을 끌어 돌려 보세요',boxT:'상자를 직접 채워 보세요',boxS:'팩을 추가하면 상자에 담깁니다. 배송 라벨은 입력한 대로 채워집니다.',box:'내 상자',lab:'배송 라벨',from:'보내는 분',pcs:'개',packT:'포장',fromPack:'포장에서 식탁까지',light:'조명 켜기',rec:'영수증',ordT:'주문하기',more:'아래로 계속',acc:"내 계정",aUp:"회원가입",aIn:"로그인",aS:"가입하면 주문하고 청구서와 주문 상태를 확인할 수 있습니다.",ask:"주문하려면 가입하거나 로그인하세요. 장바구니는 그대로 보관됩니다.",mail:"이메일",pw:"비밀번호",pwN:"비밀번호 (8자 이상)",ePw:"8자 이상 입력하세요",badL:"이메일 또는 비밀번호가 맞지 않습니다. 계정이 없으면 먼저 가입하세요.",out:"로그아웃",myO:"내 주문",noO:"아직 주문이 없습니다.",det:"계정 정보",refT:"이체 메모에 적을 번호",refS:"계좌이체 메모에 이 번호만 적어 주세요. 이 번호로 입금을 확인하고 청구서를 마감합니다.",cp:"복사",cpd:"복사됨",amt:"이체 금액",chk:"은행 입금은 담당 직원이 직접 확인합니다.",doneP:"입금이 확인되었습니다",donePS:"청구서가 마감되었습니다. 주문이 곧 배송업체로 전달됩니다.",si:["주문 접수", "입금 대기", "입금 확인", "배송업체 전송", "배송 완료"],o1:"회사 계정 가입",o2:"요리와 수량 선택",o3:"청구서 번호로 이체",cS:"한 번 가입하고, 청구서 번호를 적어 계좌이체로 결제하세요.",doneIS:"아래 번호를 이체 메모에 적어 입금해 주세요. 입금이 확인되면 주문이 배송업체로 전달됩니다.",doneB:"아래 번호를 이체 메모에 적어 입금해 주세요. 입금이 확인되면 주문이 배송업체로 전달됩니다.",p0s:"청구서 번호를 적어 계좌이체",s2:"배송 정보"},
-en:{gone:"Removed from basket",undo:"Undo",sh12:"12 months",tpS:"Company orders can be paid by invoice",qtyS:"Qty",h1a:"Korean cooking,",h1b:"ready to heat",h2a:"One pack",h2b:"serves 3⁠–⁠4",h2s:"Keeps for 12 months at room conditions.",pA:"Our",pB:"products",pS:"Four dishes, autoclave sterilized and ready to heat.",gA:"How to",gB:"prepare",cA:"Ordering for",cB:"a company",cS:"Enter your company details, receive an invoice and pay it by bank transfer.",forC:"For companies",o1:"Choose dishes and quantities",o2:"Enter company details",o3:"Pay the invoice by transfer",o4:"Delivered to your address",f4:"Pay by invoice",f4s:"Companies pay by bank transfer.",kOrg:"Company",kOrgS:"Pay by invoice",kMe:"Individual",kMeS:"QPay or bank transfer",company:"Company name",reg:"Register number",contactP:"Contact person",emailR:"Email for the invoice",eReg:"Enter the 7-digit register number",eMail:"Please check the email address",p0:"Invoice",p0s:"Receive it by email, pay by transfer",send:"Send order",inv:"Invoice",invP:"Preview",seller:"Seller",buyer:"Buyer",bank:"Account",item:"Product",noN:"Number",atN:"Date",noAfter:"Issued when you send the order",ref:"Write the invoice number in the transfer note.",buyT:"Who is ordering",doneI:"We received your order",doneIS:"The invoice goes to your email. Once it is paid, the order goes to the delivery company.",doneB:"Please pay by bank transfer. Once it is paid, the order goes to the delivery company.",shipW:"Details for the delivery company",si:["Order received", "Invoice sent", "Payment received", "Sent to delivery company", "Delivered"],sb:["Order received", "Waiting for payment", "Payment received", "Sent to delivery company", "Delivered"],pv:"Previous",nx:"Next",slideN:"Photo",heroT2:"One pack feeds three or four",q2:"Delivery",a2:"Once the order is confirmed, your name, phone and address go to the delivery company automatically. Follow it with your order number.",a3:"Choose QPay, bank card or bank transfer.",before:"Before you order",dishT:"The dish",allN:"Total",other:"Other products",yours:"Your order",view:"View basket",did:"Added",upT:"Back to top",thumb:"Choose photo",addS:"Add",see2:"View all",prvS:"Previous photo",nxtS:"Next photo",home:'Home',shop:'Products',basket:'Basket',track:'Track order',
-heroT:'Korean cooking, ready to heat',heroS:'Each pack serves 3⁠–⁠4. Pour into a pot and boil for 2⁠–⁠3 minutes.',
-all:'All products',see:'Details',add:'Add to basket',buy:'Buy now',cont:'Keep shopping',order:'Order',del:'Remove',selAll:'Select all',delSel:'Remove selected',next:'Go to payment',back:'Back',pay:'Pay',ok:'Back to home',close:'Close',
-qty:'Quantity',weight:'Weight',serves:'Serves',servesV:'3⁠–⁠4 people',store:'Storage',storeV:'+1°C to +20°C, room conditions',shelf:'Shelf life',shelfV:'12 months from manufacture',ingr:'Ingredients',maker:'Manufacturer',makerV:'MC Shine Itgel Co., Ltd, Ulaanbaatar',ex:'example price',
-info:'Information',cook:'How to prepare',nut:'Nutrition',nutH:'Per 100 g',
-c1:'Remove from the pack',c2:'Pour into a pot or suitable container',c3:'Boil for 2⁠–⁠3 minutes',warn:'Do not microwave in the pack. Check the ingredients for allergens.',
-n:['Energy, kcal','Protein, g','Fat, g','Carbohydrates, g','Salt, g'],
-s1:'Basket',s2:'Order details',s3:'Payment',s4:'Confirmed',
-who:'Recipient',where:'Delivery address',name:'Name',phone:'Phone',email:'Email (optional)',dist:'District',addr:'Khoroo, building, entrance, door',note:'Note for the driver',date:'Delivery day',asap:'As soon as possible',choose:'Choose',agree:'I agree to share these details with the delivery company',
-eReq:'Please fill this in',ePhone:'Enter an 8-digit number',eAgree:'Please agree to continue',
-payT:'Payment method',p1:'QPay',p1s:'Scan the QR with your bank app',p2:'Bank card',p2s:'Enter card details on the bank page',p3:'Bank transfer',p3s:'Write the order number in the transfer note',qr:'QR code appears here',cardb:'The bank payment page opens here',bankb:'[Bank, account number]',demo:'Demo: no real payment is made',
-sub:'Items',fee:'Delivery',feeV:'[delivery price]',total:'Total',
-empty:'Your basket is empty',emptyS:'Pick a dish and press Add to basket.',added:'Added to basket',
-doneT:'Your order is confirmed',doneS:'The order details went to the delivery company automatically.',no:'Order number',items:'Items ordered',ship:'Sent to the delivery company',method:'Payment',tw:'Total weight',status:'Delivery progress',
-st:['Order received','Payment complete','Sent to delivery company','Out for delivery','Delivered'],
-trT:'Track an order',trS:'Enter your order number and phone number.',find:'Find order',nf:'No such order. Please check the number.',
-f1:'Ready to heat',f1s:'Boil for 2⁠–⁠3 minutes and serve.',f2:'Serves 3⁠–⁠4',f2s:'One pack is 1300⁠–⁠1500 g.',f3:'Keeps at room conditions',f3s:'Autoclave sterilized, keeps 12 months.',
-h1:'Add to basket',h2:'Enter address',h3:'Pay',h4:'Home delivery',how:'How ordering works',contact:'[Phone, email]',soon:'New product',photo:'Photo',menu:'Menu',mins:'2⁠–⁠3',minU:'minutes on the boil',sheet:'Order sheet',sheetS:'Mark how many packs you want, then fill in your address.',tapT:'Tap a dish on the table to add it',mark:'Count',lang:'Language',prv:'Previous dish',nxt:'Next dish',turn:'Drag to turn the table',boxT:'Pack your own box',boxS:'Every pack you add drops into the box. The shipping label fills in as you type.',box:'Your box',lab:'Shipping label',from:'From',pcs:'pcs',packT:'The pack',fromPack:'From the pack to the table',light:'Turn on the lamp',rec:'Receipt',ordT:'Place your order',more:'More below',acc:"My account",aUp:"Sign up",aIn:"Sign in",aS:"With an account you can order and see your invoices and order status.",ask:"Sign up or sign in to place your order. Your basket is saved.",mail:"Email",pw:"Password",pwN:"Password (8 or more characters)",ePw:"Use 8 or more characters",badL:"The email or password is wrong. If you have no account, sign up first.",out:"Sign out",myO:"My orders",noO:"No orders yet.",det:"Account details",refT:"Number to write on the transfer",refS:"Write only this number in the bank transfer note. We use it to find your payment and close the invoice.",cp:"Copy",cpd:"Copied",amt:"Amount to transfer",chk:"Our staff check the bank and confirm the payment by hand.",doneP:"Payment confirmed",donePS:"The invoice is closed. The order goes to the delivery company soon.",si:["Order received", "Awaiting payment", "Payment confirmed", "Sent to delivery company", "Delivered"],o1:"Sign up your company",o2:"Choose dishes and quantities",o3:"Transfer with the invoice number",cS:"Sign up once, then pay by bank transfer using your invoice number.",doneIS:"Pay by bank transfer and write the number below in the note. Once the payment is confirmed, the order goes to the delivery company.",doneB:"Pay by bank transfer and write the number below in the note. Once the payment is confirmed, the order goes to the delivery company.",p0s:"Bank transfer with the invoice number",s2:"Delivery details"}};
-const D={mn:['Баянзүрх','Баянгол','Сүхбаатар','Чингэлтэй','Хан-Уул','Сонгинохайрхан','Налайх','Багануур','Багахангай']};
-Object.assign(T.mn,{eTaken:'Энэ и-мэйлээр бүртгүүлсэн байна. «Нэвтрэх» хэсгээр орно уу.',eNet:'Холбогдож чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.',eMany:'Хэт олон удаа оролдлоо. 15 минутын дараа дахин оролдоно уу.',eBad:'Алдаа гарлаа. Дахин оролдоно уу.',ePrice:'Үнэ шинэчлэгдсэн байна. Шинэ дүнгээ шалгаад дахин илгээнэ үү.',later:'Удахгүй нэмэгдэнэ',canT:'Захиалга цуцлагдсан',canS:'Асуух зүйл байвал бидэнтэй холбогдоно уу.',doneS:'Захиалга хүргэлтийн компанид очсон.',kMeS:'Дансаар шилжүүлнэ'});
-Object.assign(T.ko,{eTaken:'이미 가입된 이메일입니다. 로그인해 주세요.',eNet:'연결할 수 없습니다. 인터넷을 확인하고 다시 시도하세요.',eMany:'시도 횟수가 너무 많습니다. 15분 후 다시 시도하세요.',eBad:'오류가 발생했습니다. 다시 시도하세요.',ePrice:'가격이 변경되었습니다. 새 금액을 확인하고 다시 보내 주세요.',later:'준비 중',canT:'주문이 취소되었습니다',canS:'궁금한 점은 문의해 주세요.',doneS:'주문이 배송업체로 전달되었습니다.',kMeS:'계좌이체로 결제'});
-Object.assign(T.en,{eTaken:'This email already has an account. Please sign in.',eNet:'Could not connect. Check your internet and try again.',eMany:'Too many tries. Please try again in 15 minutes.',eBad:'Something went wrong. Please try again.',ePrice:'A price has changed. Check the new total and send again.',later:'Coming soon',canT:'This order was cancelled',canS:'Contact us if you have a question.',doneS:'The order is with the delivery company.',kMeS:'Pay by bank transfer'});
-const api=async(path,body)=>{let res,out;try{res=await fetch('/api/'+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});out=await res.json();}catch(e){throw{error:'net'};}if(!res.ok)throw out;return out;};
-const ERR={net:'eNet',many:'eMany',price:'ePrice',wrong:'badL'};
-const newKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
-const keep=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('shop.'+k));localStorage.setItem('shop.'+k,JSON.stringify(v));}catch(e){return null;}};
-const orderOf=o=>({no:o.no,at:o.day,pay:PAY[o.pay],org:o.org,stage:STG[o.status],total:o.total,sub:o.subtotal,fee:o.fee,open:o.phone===undefined,lines:o.lines.map(l=>({...l,on:true})),f:{company:o.company,reg:o.reg,name:o.name,phone:o.phone,dist:o.district,addr:o.address,note:o.note,date:o.deliverOn}});
-const md=d=>d.slice(5).replace('-','.');
-const won=n=>n==null?'–':String(n).replace(/\B(?=(\d{3})+$)/g,' ')+' ₮';
-class Component extends ShopBase{
- constructor(p){super(p);this.state={lang:T[keep('lang')]?keep('lang'):'mn',screen:'home',pid:'soup',qty:1,sl:0,ph:'pack',acc:0,scr:false,nav:false,just:'',cart:(Array.isArray(keep('cart'))?keep('cart'):[]).filter(x=>x&&P.some(p=>p.id===x.id)&&Number.isInteger(x.q)&&x.q>0&&x.q<1000),tab:'info',drawer:false,org:true,f:{company:'',reg:'',name:'',phone:'',email:'',dist:'',pw:'',lm:'',lp:'',dist:'',addr:'',note:'',date:''},agree:false,err:{},pay:'p0',user:null,inn:false,known:!!keep('known'),busy:false,msg:'',key:'',shown:null,mode:'up',next:'acct',bad:false,cp:'',orders:[],ono:'',tn:'',tp:'',nf:false,toast:false,und:null};}
- setState(c){super.setState(c);if(c.cart)keep('cart',c.cart);if(c.lang){keep('lang',c.lang);document.documentElement.lang=c.lang;}}
- componentDidMount(){this.esc=e=>{if(e.key==='Escape'&&(this.state.drawer||this.state.nav))this.shut();};this.scr=()=>{const v=(window.scrollY||(document.scrollingElement||{}).scrollTop||0)>24;if(v!==this.state.scr)this.setState({scr:v});};window.addEventListener('keydown',this.esc);window.addEventListener('scroll',this.scr,{passive:true});}
- focus(id){setTimeout(()=>{const e=document.getElementById(id);if(e)e.focus({preventScroll:true});},60);}
- jump(k){if(this.state.screen!=='home'||this.state.nav)this.go('home');setTimeout(()=>{const e=document.getElementById(k);if(e)window.scrollTo({top:e.getBoundingClientRect().top+window.scrollY-110,behavior:'smooth'});},90);}
- openCart(){this.setState({drawer:true,nav:false,toast:false});this.focus('cart-x');}
- shut(){const id=this.state.drawer?'cart-b':'nav-b';this.setState({drawer:false,nav:false});this.focus(id);}
- componentWillUnmount(){window.removeEventListener('keydown',this.esc);window.removeEventListener('scroll',this.scr);clearTimeout(this.tm);clearTimeout(this.tc);}
- go(screen,more){const m=more||{};if((screen==='form'||screen==='pay'||screen==='acct')&&!(m.inn||this.state.inn)){more={...m,next:screen==='acct'?'acct':'form',mode:this.state.known?'in':'up',bad:false,err:{}};screen='auth';}if(screen==='acct')this.load();this.setState({screen,drawer:false,nav:false,scr:false,nf:false,toast:false,und:null,msg:'',...more});try{window.scrollTo(0,0);(document.scrollingElement||{}).scrollTop=0;}catch(e){}}
- add(id,q){const c=this.state.cart.map(x=>({...x}));const l=c.find(x=>x.id===id);if(l)l.q=Math.min(999,l.q+q);else c.push({id,q,on:true});this.setState({cart:c,toast:true,und:null,just:id});clearTimeout(this.tm);this.tm=setTimeout(()=>this.setState({toast:false,just:''}),2200);}
- drop(f){const old=this.state.cart;this.setState({cart:old.filter(f),und:old,toast:false});clearTimeout(this.tm);this.tm=setTimeout(()=>this.setState({und:null}),6000);}
- setQ(id,q){if(q<1){this.drop(x=>x.id!==id);return;}this.setState({cart:q<1?this.state.cart.filter(x=>x.id!==id):this.state.cart.map(x=>x.id===id?{...x,q:Math.min(999,q)}:x)});}
- day(d){const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'.'+z(d.getMonth()+1)+'.'+z(d.getDate());}
- fail(e,ks){this.setState({err:e});const k0=ks.find(k=>e[k]);if(k0)setTimeout(()=>{const el=document.getElementById('f-'+k0);if(el)el.focus();},50);return !Object.keys(e).length;}
- check(){const f=this.state.f,e={};['dist','addr'].forEach(k=>{if(!f[k].trim())e[k]='eReq';});if(!this.state.agree)e.agree='eAgree';return this.fail(e,['dist','addr']);}
- signUp(){const f=this.state.f,e={},og=this.state.org;[...(og?['company']:[]),'name','email'].forEach(k=>{if(!f[k].trim())e[k]='eReq';});if(og&&!/^\d{7}$/.test(f.reg.trim()))e.reg='eReg';if(f.email.trim()&&!/^\S+@\S+\.\S+$/.test(f.email.trim()))e.email='eMail';if(!/^\d{8}$/.test(f.phone.replace(/\D/g,'').replace(/^976(?=\d{8}$)/,'')))e.phone='ePhone';if(f.pw.length<8)e.pw='ePw';
-  const ks=['company','reg','name','phone','email','pw'];if(this.fail(e,ks))this.send(()=>api('signup',{org:og,company:f.company,reg:f.reg,name:f.name,phone:f.phone,email:f.email,password:f.pw}),x=>this.enter(x),x=>x.fields&&this.fail(x.fields,ks));}
- // Runs one request at a time and shows what went wrong.
- async send(ask,ok,bad){if(this.state.busy)return;this.setState({busy:true,msg:'',bad:false});let x,e;try{x=await ask();}catch(err){e=err;}this.setState({busy:false});if(!e)return ok(x);if(e.error==='signin')return this.go('form',{inn:false});if(!e.fields)this.setState({msg:ERR[e.error]||'eBad'});if(bad)bad(e);}
- async load(){try{const x=await api('orders');this.setState({orders:x.orders.map(orderOf)});}catch(e){if(e.error==='signin')this.go('acct',{inn:false,user:null});else this.setState({msg:'eNet'});}}
- enter(x){const u=x.user;keep('known',true);this.go(this.state.next,{inn:true,known:true,user:u,org:u.org,pay:u.org?'p0':'p3',orders:x.orders.map(orderOf),err:{},f:{...this.state.f,pw:'',lm:'',lp:''}});}
- signIn(){const f=this.state.f;this.send(()=>api('signin',{email:f.lm,password:f.lp}),x=>this.enter(x));}
- signOut(){this.send(()=>api('signout',{}),()=>this.go('home',{inn:false,user:null,orders:[],shown:null,agree:false,org:true,pay:'p0',f:Object.fromEntries(Object.keys(this.state.f).map(k=>[k,'']))}));}
- copy(v,k){const done=()=>{this.setState({cp:k});clearTimeout(this.tc);this.tc=setTimeout(()=>this.setState({cp:''}),2000);};const old=()=>{try{const a=document.createElement('textarea');a.value=v;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(ok)done();}catch(e){}};try{navigator.clipboard.writeText(v).then(done,old);}catch(e){old();}}
- bill(a){const sub=a.reduce((n,x)=>n+(x.price??SET.prices[x.id])*x.q,0);return{sub,total:sub+(a.length?SET.deliveryFee||0:0)};}
- place(){const s=this.state,f=s.f,lines=s.cart.filter(x=>x.on);if(!lines.length)return;const key=s.key||newKey();this.setState({key});
-  this.send(()=>api('orders',{key,pay:Object.keys(PAY).find(k=>PAY[k]===s.pay),lines:lines.map(x=>({id:x.id,q:x.q})),total:this.bill(lines).total,district:f.dist,address:f.addr,note:f.note,deliverOn:f.date,agree:s.agree}),
-   x=>{const o=orderOf(x.order);this.go('done',{ono:o.no,shown:null,key:'',orders:[o,...this.state.orders.filter(y=>y.no!==o.no)],cart:this.state.cart.filter(y=>!y.on)});},
-   e=>{if(e.fields)this.go('form',{err:e.fields});if(e.error==='price')api('boot').then(b=>{use(b.settings);this.setState({});},()=>{});});}
- renderVals(){
-  const s=this.state,L=s.lang,t=T[L],S=(o)=>o?SK.on:SK.off,by=id=>P.find(p=>p.id===id);
-  const inC=id=>(s.cart.find(x=>x.id===id)||{q:0}).q;
-  const rc=n=>n%2?'ra':'rb',cnt=e=>Math.max(1,Math.min(999,parseInt(String(e.target.value).replace(/\D/g,''),10)||1));
-  const V=p=>({id:p.id,kr:p.kr,sub:L==='ko'?p.en[0]:p.kr,name:p[L][0],desc:p[L][1],ingr:p[L][2],dish:p.dish,bowl:p.bowl,pack:p.pack,just:s.just===p.id,calm:s.just!==p.id,g:p.g+(L==='mn'?' г':' g'),price:won(SET.prices[p.id]),n:t.n.map((k,i)=>({k,v:p.n[i]})),
-   q:inC(p.id),has:inC(p.id)>0,none:!inC(p.id),inc:()=>this.setQ(p.id,inC(p.id)+1),dec:()=>this.setQ(p.id,inC(p.id)-1),put:e=>this.setQ(p.id,cnt(e)),rc:rc(inC(p.id)),idP:'qp-'+p.id,addC:()=>{this.add(p.id,1);this.focus('qp-'+p.id);},
-   on:s.pid===p.id,off:s.pid!==p.id,cl:s.pid===p.id?'is-on':'is-off',sk:S(s.pid===p.id),view:()=>this.go('detail',{pid:p.id,qty:1,acc:0,ph:'pack'}),add:()=>this.add(p.id,1)});
-  const line=x=>{const p=by(x.id);const pr=x.price??SET.prices[x.id];return{...V(p),q:x.q,rc:rc(x.q),on:x.on,p1:won(pr),sum:won(pr*x.q),inc:()=>this.setQ(x.id,x.q+1),dec:()=>this.setQ(x.id,x.q-1),del:()=>this.setQ(x.id,0),put:e=>this.setQ(x.id,Math.max(1,Math.min(999,parseInt(String(e.target.value).replace(/\D/g,''),10)||1))),tick:()=>this.setState({cart:s.cart.map(c=>c.id===x.id?{...c,on:!c.on}:c)})};};
-  const sum=a=>a.reduce((n,x)=>n+x.q,0),on=s.cart.filter(x=>x.on),bill=this.bill(on);
-  const set=k=>e=>this.setState({f:{...s.f,[k]:e.target.value},err:{...s.err,[k]:undefined}});
-  const days=[1,2,3,4].map(i=>new Date(Date.now()+i*864e5+288e5).toISOString().slice(0,10));
-  const F=(k,o)=>({id:'f-'+k,label:t[k],v:s.f[k],set:set(k),err:s.err[k]?t[s.err[k]]:'',bd:s.err[k]?SK.bad:SK.line,span:k==='addr'||k==='note'?'1 / -1':'auto',isIn:!o.opts,isSel:!!o.opts,type:'text',mode:'text',ac:'off',...o});
-  const Dn=D.mn.map(v=>({v,l:v}));
-  const og=s.org,num=e=>Math.max(1,Math.min(999,parseInt(String(e.target.value).replace(/\D/g,''),10)||1));
-  const fields=[F('dist',{opts:[{v:'',l:t.choose},...Dn]}),F('date',{opts:[{v:'',l:t.asap},...days.map(v=>({v,l:md(v)}))]}),F('addr',{ac:'street-address'}),F('note',{})];
-  const upF=[...(og?[F('company',{ac:'organization'}),F('reg',{mode:'numeric'})]:[]),F('name',{ac:'name',label:og?t.contactP:t.name}),F('phone',{type:'tel',mode:'tel',ac:'tel'}),F('email',{type:'email',mode:'email',ac:'email',label:t.mail}),F('pw',{type:'password',ac:'new-password',label:t.pwN})];
-  const inF=[F('lm',{type:'email',mode:'email',ac:'username',label:t.mail,span:'1 / -1'}),F('lp',{type:'password',ac:'current-password',label:t.pw,span:'1 / -1'})];
-  const u=s.user||{},stg=x=>(x.pay==='p1'?t.st:t.si);
-  const o=s.shown||s.orders.find(x=>x.no===s.ono),ol=o?o.lines.map(line):[];
-  const steps=n=>[t.s1,t.s2,t.s3,t.s4].map((l,i)=>({l,n:i+1,on:i+1===n,c:i+1===n?SK.cur:SK.dim,w:i+1===n?700:500,more:i<3,cur:i+1===n?'step':'false'}));
-  const spare=Math.max(0,Math.min(6,(this.props.products??4)-4));
-  return{t,langs:[['mn','MN'],['ko','KR'],['en','EN']].map(([k,l])=>({l,on:k===L,sk:S(k===L),w:k===L?700:500,line:k===L?'currentColor':'transparent',pick:()=>this.setState({lang:k})})),htmlLang:L,
-   go:{home:()=>this.go('home'),shop:()=>this.go('shop'),cart:()=>this.go('cart'),track:()=>this.go('track'),form:()=>{if(on.length)this.go('form');},toPay:()=>{if(this.check())this.go('pay');},back:()=>this.go('form'),acct:()=>this.go('acct')},
-   upF,inF,up:s.mode==='up',inM:s.mode==='in',bad:s.bad,ask:s.next==='form',askNo:s.next!=='form',signUp:()=>this.signUp(),signIn:()=>this.signIn(),signOut:()=>this.signOut(),busy:s.busy,msg:s.msg?t[s.msg]:'',
-   modes:[['up',t.aUp],['in',t.aIn]].map(([k,l])=>({l,on:s.mode===k,cl:s.mode===k?'is-on':'',pick:()=>this.setState({mode:k,err:{},bad:false})})),
-   acL:s.inn?t.acc:t.aIn,inn:s.inn,
-   me:{t:u.org?u.company:u.name,rows:[...(u.org?[{k:t.reg,v:u.reg},{k:t.contactP,v:u.name}]:[]),{k:t.phone,v:u.phone},{k:t.mail,v:u.email}]},
-   orders:s.orders.map(x=>({no:x.no,at:x.at,total:won(x.total),st:x.stage<0?t.canT:stg(x)[x.stage],cl:x.pay!=='p1'&&x.stage===1?'wt':'',view:()=>this.go('done',{ono:x.no,shown:null})})),noOrd:!s.orders.length,hasOrd:s.orders.length>0,
-   copyNo:()=>o&&this.copy(o.no,'no'),cpL:s.cp==='no'?t.cpd:t.cp,
-   is:{home:s.screen==='home',shop:s.screen==='shop',detail:s.screen==='detail',cart:s.screen==='cart',form:s.screen==='form',pay:s.screen==='pay',done:s.screen==='done',track:s.screen==='track',auth:s.screen==='auth',acct:s.screen==='acct',inner:s.screen!=='home'},
-   products:P.map(V),pr:Object.fromEntries(P.map(p=>[p.id,V(p)])),spare:Array.from({length:spare},(_,i)=>({n:i+5})),cur:V(by(s.pid)),shown:[V(by(s.pid))],others:P.filter(p=>p.id!==s.pid).map(V),nAll:P.length,
-   h1a:s.sl?t.h2a:t.h1a,h1b:s.sl?t.h2b:t.h1b,ko:L==='ko'?'ko':'',rail:d=>{const e=document.getElementById('rail');if(e)e.scrollBy({left:d*280,behavior:'smooth'});},railL:()=>{const e=document.getElementById('rail');if(e)e.scrollBy({left:-280,behavior:'smooth'});},railR:()=>{const e=document.getElementById('rail');if(e)e.scrollBy({left:280,behavior:'smooth'});},toG:()=>this.jump('guide'),toC:()=>this.jump('company'),
-   sl1:s.sl===0?'is-on':'',sl2:s.sl===1?'is-on':'',slN:s.sl+1,h1S:s.sl?t.h2s:t.heroS,d1:()=>this.setState({sl:0}),d2:()=>this.setState({sl:1}),o1:s.sl===0,o2:s.sl===1,flip:()=>this.setState({sl:1-s.sl}),
-   top:()=>{try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){}},far:s.scr,
-   nav:s.nav,openNav:()=>{this.setState({nav:true});this.focus('nav-x');},shut:()=>this.shut(),
-   links:[['shop',t.shop],['guide',t.cook],['company',t.forC],['track',t.track]].map(([k,l])=>({l,cl:s.screen===k||(k==='shop'&&s.screen==='detail')?'is-on':'',cur:s.screen===k?'page':'false',go:()=>k==='guide'||k==='company'?this.jump(k):this.go(k)})),
-   faq:[[t.ingr,by(s.pid)[L][2]],[t.cook,[t.c1,t.c2,t.c3].join('. ')+'. '+t.warn],[t.nut,'',1],[t.store,t.storeV+'. '+t.shelf+': '+t.shelfV+'.'],[t.maker,t.makerV]].map(([h,x,n],i)=>({h,s:x,txt:!n,nut:!!n,id:'faq'+i,on:s.acc===i,cl:s.acc===i?'is-on':'',pick:()=>this.setState({acc:s.acc===i?-1:i})})),
-   how:[t.o1,t.o2,t.o3,t.o4].map((l,i)=>({l,n:i+1})),
-   phs:[['pack',t.packT],['dish',t.dishT]].map(([k,l])=>({l,src:by(s.pid)[k],on:s.ph===k,cl:s.ph===k?'is-on':'',pick:()=>this.setState({ph:k})})),phP:s.ph==='pack'?'is-on':'',phD:s.ph==='dish'?'is-on':'',
-   qty:s.qty,curSum:won(SET.prices[s.pid]*s.qty),setQty:e=>this.setState({qty:num(e)}),qInc:()=>this.setState({qty:Math.min(999,s.qty+1)}),qDec:()=>this.setState({qty:Math.max(1,s.qty-1)}),
-   addCur:()=>{this.add(s.pid,s.qty);},addOpen:()=>{this.add(s.pid,s.qty);this.openCart();},
-   buyCur:()=>{const all=false;this.setState({cart:[...s.cart.filter(x=>x.id!==s.pid).map(x=>({...x,on:all})),{id:s.pid,q:s.qty,on:true}]});this.go(SK.buy);},
-   tabs:[['info',t.info],['cook',t.cook],['nut',t.nut]].map(([k,l])=>({l,on:s.tab===k,sk:S(s.tab===k),pick:()=>this.setState({tab:k})})),tabX:{info:'0%',cook:'100%',nut:'200%'}[s.tab],tab:{info:s.tab==='info',cook:s.tab==='cook',nut:s.tab==='nut'},
-   cook:[t.c1,t.c2,t.c3].map((l,i)=>({l,n:i+1})),flow:[t.h1,t.h2,t.h3,t.h4].map((l,i)=>({l,n:i+1})),
-   lines:s.cart.map(line),picked:on.map(line),count:sum(s.cart),nOn:sum(on),hasCart:s.cart.length>0,noCart:!s.cart.length,can:on.length>0,cannot:!on.length,total:won(bill.total),subt:won(bill.sub),
-   allOn:s.cart.length>0&&on.length===s.cart.length,tickAll:()=>{const v=on.length!==s.cart.length;this.setState({cart:s.cart.map(x=>({...x,on:v}))});},delSel:()=>{if(on.length)this.drop(x=>!x.on);},canUndo:!!s.und,undo:()=>{clearTimeout(this.tm);this.setState({cart:s.und||s.cart,und:null});},qrc:rc(s.qty),trc:rc(sum(on)),flipPh:()=>this.setState({ph:s.ph==='pack'?'dish':'pack'}),
-   drawer:s.drawer,openCart:()=>this.openCart(),closeCart:()=>this.shut(),toast:s.toast,
-   fields,agree:s.agree,setAgree:()=>this.setState({agree:!s.agree,err:{...s.err,agree:undefined}}),agreeErr:s.err.agree?t.eAgree:'',
-   kinds:[[true,t.kOrg,t.kOrgS],[false,t.kMe,t.kMeS]].map(([v,l,d])=>({l,s:d,on:og===v,cl:og===v?'is-on':'',pick:()=>this.setState({org:v,err:{},pay:v?'p0':'p3'})})),org:og,
-   payInv:s.pay!=='p1',inv:{no:'',buyer:og?s.f.company:s.f.name,reg:og?s.f.reg:'',hasReg:og,at:this.day(new Date()),lines:on.map(line),fee:SET.deliveryFee?won(SET.deliveryFee):'',total:won(bill.total)},goLbl:s.pay==='p1'?t.pay:t.send,
-   pays:(og?['p0','p1']:['p3','p1']).map(k=>({l:t[k],s:k==='p1'&&!SET.qpay?t.later:t[k+'s'],no:k==='p1'&&!SET.qpay,on:s.pay===k,cl:s.pay===k?'is-on':'',p0:k==='p0',p1:k==='p1',p3:k==='p3',sk:S(s.pay===k),pick:()=>this.setState({pay:k})})),payBox:{p0:'',p1:t.qr,p3:t.bankb}[s.pay],payQr:s.pay==='p1',payBank:s.pay==='p3',payDoc:s.pay==='p0',
-   place:()=>this.place(),
-   st1:steps(1),st2:steps(2),st3:steps(3),st4:steps(4),
-   ord:o?{no:o.no,ok:o.stage>0,total:won(o.total),lines:ol,isInv:o.pay==='p0'&&o.stage>0&&!o.open,wait:o.pay!=='p1'&&o.stage===1,head:o.stage<0?t.canT:o.pay==='p1'?t.doneT:o.stage>1?t.doneP:t.doneI,sub:o.stage<0?t.canS:o.pay==='p1'?t.doneS:o.stage>1?(o.stage>2?t.doneS:t.donePS):o.pay==='p0'?t.doneIS:t.doneB,shipT:o.stage<0?t.s2:o.stage>=(o.pay==='p1'?2:3)?t.ship:t.shipW,inv:{no:o.no,buyer:o.org?o.f.company:o.f.name,reg:o.f.reg,hasReg:o.org,at:o.at,lines:ol,fee:o.fee?won(o.fee):'',total:won(o.total)},rows:[{k:t.no,v:o.no},...(o.org&&!o.open?[{k:t.company,v:o.f.company},{k:t.reg,v:o.f.reg}]:[]),{k:o.org?t.contactP:t.name,v:o.f.name},{k:t.phone,v:o.f.phone},{k:t.where,v:o.f.dist&&o.f.dist+', '+o.f.addr},{k:t.date,v:o.open?'':o.f.date?md(o.f.date):t.asap},{k:t.items,v:ol.map(x=>x.name+' × '+x.q).join(', ')},{k:t.tw,v:(o.lines.reduce((n,x)=>n+by(x.id).g*x.q,0)/1000).toFixed(1)+(L==='mn'?' кг':' kg')},{k:t.note,v:o.open?'':o.f.note||'–'}].filter(x=>x.v),pay:t[o.pay],
-    stages:stg(o).map((l,i)=>({l,...(w=>({cl:i<o.stage?'y':i===o.stage?(w?'c':'d'):'',done:i<o.stage||(i===o.stage&&!w),todo:i>o.stage||(i===o.stage&&w)}))(o.pay!=='p1'&&o.stage===1),cur:i===o.stage?'step':'false',n:i+1,c:i<=o.stage?SK.cur:SK.dim,fill:i<=o.stage?SK.cur:'transparent',w:i===o.stage?600:400}))}:{lines:[],rows:[],stages:[],inv:{lines:[]}},
-   tn:s.tn,tp:s.tp,setTn:e=>this.setState({tn:e.target.value,nf:false}),setTp:e=>this.setState({tp:e.target.value,nf:false}),nf:s.nf,
-   find:()=>this.send(()=>api('track',{no:s.tn,phone:s.tp}),x=>{const o=orderOf(x.order);this.go('done',{ono:o.no,shown:o});},e=>{if(e.error==='none')this.setState({nf:true,msg:''});})};
- }}
+// What every page of the shop shares: basket, sign-in, language, header and footer.
+// A page's own code is in pages/ and its own screen is in its .html file:
+//   page({
+//     name     which page this is
+//     title    t => the browser tab's title
+//     needs    'user' when only signed-in buyers may open it
+//     state    the page's own starting values
+//     start    shop => runs once the server has answered
+//     vals     shop => values for the page's template
+//   })
+const COLOR = { on: '#221E1B', off: '#6B6560' };
+const PAY = { invoice: 'p0', qpay: 'p1', transfer: 'p3' };
+const STAGE = { cancelled: -1, awaiting: 1, paid: 2, sent: 3, delivered: 4 };
+const ERR = { net: 'eNet', many: 'eMany', price: 'ePrice', wrong: 'badL' };
+const EMPTY_DRAFT = { dist: '', addr: '', note: '', date: '', agree: false };
 
-// Unknown settings stay as [placeholders] from the texts above.
-const ph=Object.fromEntries(Object.keys(T).map(l=>[l,{...T[l]}]));
-function use(x){SET=x;for(const l in T)Object.assign(T[l],{feeV:x.deliveryFee==null?ph[l].feeV:won(x.deliveryFee),bankb:x.bank||ph[l].bankb,makerV:ph[l].makerV,sellerV:x.seller||ph[l].makerV,contact:x.contact||ph[l].contact,kMeS:x.qpay?ph[l].p1+' / '+ph[l].p3:ph[l].kMeS});}
-use(SET);
-api('boot').then(x=>{use(x.settings);startShop(Component);if(x.user)shop.setState({inn:true,known:true,user:x.user,org:x.user.org,pay:x.user.org?'p0':'p3',orders:x.orders.map(orderOf)});},()=>{startShop(Component);shop.setState({msg:'eNet'});});
+async function api(path, body) {
+  let res, out;
+  try {
+    res = await fetch('/api/' + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
+    out = await res.json();
+  } catch { throw { error: 'net' }; }
+  if (!res.ok) throw out;
+  return out;
+}
+
+// Small notes in the browser. `keep` stays; `hold` is forgotten when the tab closes.
+const notes = store => (k, v) => {
+  try {
+    if (v === undefined) return JSON.parse(window[store].getItem('shop.' + k));
+    window[store].setItem('shop.' + k, JSON.stringify(v));
+  } catch { return null; }
+};
+const keep = notes('localStorage');
+const hold = notes('sessionStorage');
+const savedCart = () => {
+  const c = keep('cart');
+  return (Array.isArray(c) ? c : []).filter(x => x && P.some(p => p.id === x.id) && Number.isInteger(x.q) && x.q > 0 && x.q < 1000);
+};
+
+const money = n => (n == null ? '–' : String(n).replace(/\B(?=(\d{3})+$)/g, ' ') + ' ₮');
+const shortDay = d => d.slice(5).replace('-', '.');
+const countOf = e => Math.max(1, Math.min(999, parseInt(String(e.target.value).replace(/\D/g, ''), 10) || 1));
+const roll = n => (n % 2 ? 'ra' : 'rb'); // changes each time, so the number's animation runs again
+const productHref = id => 'product?id=' + id;
+
+const orderOf = o => ({
+  no: o.no, at: o.day, pay: PAY[o.pay], org: o.org, stage: STAGE[o.status], total: o.total, fee: o.fee,
+  open: o.phone === undefined, lines: o.lines,
+  f: { company: o.company, reg: o.reg, name: o.name, phone: o.phone, dist: o.district, addr: o.address, note: o.note, date: o.deliverOn },
+});
+
+// Prices, delivery fee, bank account and contact come from server/settings.js.
+// Unknown ones stay as the [placeholders] in texts.js.
+let SET = { prices: {}, deliveryFee: null, bank: null, seller: null, contact: null, qpay: false };
+const blank = Object.fromEntries(Object.keys(T).map(l => [l, { ...T[l] }]));
+function use(settings) {
+  SET = settings;
+  for (const l in T) Object.assign(T[l], {
+    feeV: SET.deliveryFee == null ? blank[l].feeV : money(SET.deliveryFee),
+    bankb: SET.bank || blank[l].bankb,
+    sellerV: SET.seller || blank[l].makerV,
+    contact: SET.contact || blank[l].contact,
+    kMeS: SET.qpay ? blank[l].p1 + ' / ' + blank[l].p3 : blank[l].kMeS,
+  });
+}
+
+class Shop extends ShopBase {
+  constructor(def) {
+    super();
+    this.def = def;
+    this.state = {
+      lang: T[keep('lang')] ? keep('lang') : 'mn', cart: savedCart(),
+      user: null, inn: !!keep('inn'), known: !!keep('known'), orders: [],
+      ready: def.needs !== 'user', stuck: false, busy: false, msg: '',
+      drawer: false, nav: false, far: false, toast: false, und: null, cp: '', f: {}, err: {}, ...def.state,
+    };
+  }
+  get t() { return T[this.state.lang]; }
+
+  setState(c) {
+    super.setState(c);
+    if (c.cart) keep('cart', c.cart);
+    if (c.lang) keep('lang', c.lang);
+  }
+
+  componentDidMount() {
+    addEventListener('keydown', e => { if (e.key === 'Escape' && (this.state.drawer || this.state.nav)) this.shut(); });
+    addEventListener('scroll', () => { const far = scrollY > 24; if (far !== this.state.far) this.setState({ far }); }, { passive: true });
+    // The basket is the same in every tab, and after the browser's Back button.
+    addEventListener('storage', e => { if (e.key === 'shop.cart') super.setState({ cart: savedCart() }); });
+    addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+    this.boot();
+  }
+
+  async boot() {
+    let x;
+    try { x = await api('boot'); } catch {
+      // No answer from the server. Someone who is not signed in can still look around.
+      if (this.def.needs === 'user') return this.state.inn ? this.setState({ stuck: true }) : this.toSignIn();
+      return this.def.start?.(this);
+    }
+    use(x.settings);
+    keep('settings', x.settings);
+    keep('inn', !!x.user);
+    if (!x.user && this.def.needs === 'user') return this.toSignIn();
+    this.setState({ user: x.user, inn: !!x.user, orders: x.orders.map(orderOf) });
+    this.def.start?.(this);
+    if (!this.leaving) this.setState({ ready: true });
+  }
+
+  /* ---------- moving between pages ---------- */
+
+  leave(href) { this.leaving = true; location.replace(href); } // Back skips the page we leave
+  toSignIn() {
+    const here = this.def.name + location.search;
+    this.leave(`${this.state.known ? 'signin' : 'signup'}?next=${encodeURIComponent(here)}`);
+  }
+  // After signing in, only go to our own pages.
+  get next() {
+    const n = new URLSearchParams(location.search).get('next') || '';
+    return /^(checkout|payment|account|order\?no=[A-Z]+-\d+-\d+)$/.test(n) ? n : 'account';
+  }
+  entered(x) {
+    keep('inn', true);
+    keep('known', true);
+    this.leave(this.next);
+  }
+  order() { if (this.state.cart.some(x => x.on)) location.href = 'checkout'; }
+
+  /* ---------- basket ---------- */
+
+  add(id, q) {
+    const cart = this.state.cart.map(x => ({ ...x })), l = cart.find(x => x.id === id);
+    if (l) l.q = Math.min(999, l.q + q); else cart.push({ id, q, on: true });
+    this.setState({ cart, toast: true, und: null });
+    clearTimeout(this.tm);
+    this.tm = setTimeout(() => this.setState({ toast: false }), 2200);
+  }
+  drop(stays) {
+    const old = this.state.cart;
+    this.setState({ cart: old.filter(stays), und: old, toast: false });
+    clearTimeout(this.tm);
+    this.tm = setTimeout(() => this.setState({ und: null }), 6000);
+  }
+  setQ(id, q) {
+    if (q < 1) return this.drop(x => x.id !== id);
+    this.setState({ cart: this.state.cart.map(x => (x.id === id ? { ...x, q: Math.min(999, q) } : x)) });
+  }
+  get picked() { return this.state.cart.filter(x => x.on); }
+  bill(lines) {
+    const sub = lines.reduce((n, x) => n + SET.prices[x.id] * x.q, 0);
+    return Number.isFinite(sub) ? { sub, total: sub + (lines.length ? SET.deliveryFee || 0 : 0) } : {};
+  }
+
+  /* ---------- panels ---------- */
+
+  focus(id) { setTimeout(() => document.getElementById(id)?.focus({ preventScroll: true }), 60); }
+  openCart() { this.setState({ drawer: true, nav: false, toast: false }); this.focus('cart-x'); }
+  shut() { const id = this.state.drawer ? 'cart-b' : 'nav-b'; this.setState({ drawer: false, nav: false }); this.focus(id); }
+
+  /* ---------- forms ---------- */
+
+  // One form field. Its text is kept in state.f[k].
+  field(k, more = {}) {
+    const { f, err } = this.state, t = this.t;
+    return {
+      id: 'f-' + k, label: t[k], v: f[k], err: err[k] ? t[err[k]] : '', bad: String(!!err[k]), span: 'auto',
+      set: e => this.setState({ f: { ...this.state.f, [k]: e.target.value }, err: { ...this.state.err, [k]: undefined } }),
+      isIn: !more.opts, isSel: !!more.opts, type: 'text', mode: 'text', ac: 'off', ...more,
+    };
+  }
+  // Shows the errors and moves to the first one. True when there are none.
+  fine(err) {
+    this.setState({ err });
+    const first = Object.keys(err).find(k => err[k]);
+    if (first) setTimeout(() => document.getElementById('f-' + first)?.focus(), 50);
+    return !first;
+  }
+  // Runs one request at a time and shows what went wrong.
+  async send(ask, ok, bad) {
+    if (this.state.busy) return;
+    this.setState({ busy: true, msg: '' });
+    let x, e;
+    try { x = await ask(); } catch (err) { e = err; }
+    this.setState({ busy: false });
+    if (!e) return ok(x);
+    if (e.error === 'signin') { keep('inn', false); return this.toSignIn(); }
+    if (!e.fields) this.setState({ msg: ERR[e.error] || 'eBad' });
+    bad?.(e);
+  }
+  signOut() {
+    this.send(() => api('signout', {}), () => { keep('inn', false); hold('draft', EMPTY_DRAFT); location.href = './'; });
+  }
+
+  /* ---------- values for the templates ---------- */
+
+  product(p) {
+    const { lang, cart } = this.state, q = cart.find(x => x.id === p.id)?.q || 0;
+    return {
+      name: p[lang][0], desc: p[lang][1], ingr: p[lang][2], sub: lang === 'ko' ? p.en[0] : p.kr,
+      dish: p.dish, pack: p.pack, href: productHref(p.id), g: p.g + (lang === 'mn' ? ' г' : ' g'), price: money(SET.prices[p.id]),
+      nutrition: this.t.n.map((k, i) => ({ k, v: p.n[i] })),
+      q, has: q > 0, none: !q, rc: roll(q), idP: 'qp-' + p.id,
+      inc: () => this.setQ(p.id, q + 1), dec: () => this.setQ(p.id, q - 1), put: e => this.setQ(p.id, countOf(e)),
+      addC: () => { this.add(p.id, 1); this.focus('qp-' + p.id); },
+    };
+  }
+  // A line of the basket, or of a saved order, which has its own price.
+  line(x) {
+    const price = x.price ?? SET.prices[x.id];
+    return {
+      ...this.product(P.find(p => p.id === x.id)), q: x.q, rc: roll(x.q), idP: '', on: x.on,
+      p1: money(price), sum: money(price == null ? null : price * x.q), del: () => this.setQ(x.id, 0),
+      tick: () => this.setState({ cart: this.state.cart.map(c => (c.id === x.id ? { ...c, on: !c.on } : c)) }),
+    };
+  }
+  steps(n) {
+    const t = this.t;
+    return [t.s1, t.s2, t.s3, t.s4].map((l, i) => ({ l, n: i + 1, more: i < 3, cur: i + 1 === n ? 'step' : 'false' }));
+  }
+  get me() {
+    const u = this.state.user || {}, t = this.t;
+    return {
+      t: u.org ? u.company : u.name,
+      rows: [...(u.org ? [{ k: t.reg, v: u.reg }, { k: t.contactP, v: u.name }] : []), { k: t.phone, v: u.phone }, { k: t.mail, v: u.email }],
+    };
+  }
+
+  renderVals() {
+    const s = this.state, t = this.t, here = this.def.name, picked = this.picked, bill = this.bill(picked);
+    const sum = a => a.reduce((n, x) => n + x.q, 0);
+    document.title = this.def.title(t, this) + ' | K-AMT';
+    document.documentElement.lang = s.lang;
+    return {
+      t, htmlLang: s.lang, ko: s.lang === 'ko' ? 'ko' : '', ready: s.ready, stuck: s.stuck,
+      busy: s.busy, msg: s.msg ? t[s.msg] : '',
+      langs: [['mn', 'MN'], ['ko', 'KR'], ['en', 'EN']].map(([k, l]) => ({ l, on: k === s.lang, pick: () => this.setState({ lang: k }) })),
+      links: [['products', t.shop], ['guide', t.cook], ['company', t.forC], ['track', t.track]].map(([k, l]) => ({
+        l, href: k, cur: here === k ? 'page' : 'false', cl: here === k || (k === 'products' && here === 'product') ? 'is-on' : '',
+      })),
+      acL: s.inn ? t.acc : s.known ? t.aIn : t.aUp, acHref: s.inn ? 'account' : s.known ? 'signin' : 'signup',
+      far: s.far, top: () => scrollTo({ top: 0, behavior: 'smooth' }),
+      nav: s.nav, openNav: () => { this.setState({ nav: true }); this.focus('nav-x'); },
+      drawer: s.drawer, openCart: () => this.openCart(), shut: () => this.shut(),
+      toast: s.toast, canUndo: !!s.und, undo: () => { clearTimeout(this.tm); this.setState({ cart: s.und || s.cart, und: null }); },
+      products: P.map(p => this.product(p)),
+      lines: s.cart.map(x => this.line(x)), picked: picked.map(x => this.line(x)),
+      count: sum(s.cart), hasCart: s.cart.length > 0, noCart: !s.cart.length, cannot: !picked.length,
+      subt: money(bill.sub), total: money(bill.total), trc: roll(sum(picked)),
+      order: () => this.order(),
+      ...(s.ready ? this.def.vals?.(this, t, s) : {}),
+    };
+  }
+}
+
+function page(def) {
+  const known = keep('settings'); // prices from the last visit, until the server answers
+  if (known?.prices) use(known);
+  PARTS.page = document.getElementById('page').innerHTML;
+  startShop(class extends Shop { constructor() { super(def); } }, PARTS.shell);
+}

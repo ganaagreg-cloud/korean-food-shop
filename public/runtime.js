@@ -4,9 +4,13 @@
 //   {{name}}                          a value
 //   <sc-if value="{{x}}">             shown only when x is true
 //   <sc-for list="{{items}}" as="p">  repeated for each item
-//   onClick / onChange                call a function from renderVals()
+//   <sc-part name="card">             a shared piece from PARTS in parts.js
+//   <sc-icon name="arrow" size="20">  a drawing from ICONS in parts.js
+//   <select options="{{list}}">       fills a select from [{v: value, l: label}]
+//   onClick / onChange / onSubmit     call a function from renderVals()
+// The shop's pages keep their own template in <template id="page">; see shop.js.
 (() => {
-  const EVENTS = { onclick: 'click', onchange: 'change' };
+  const EVENTS = { onclick: 'click', onchange: 'change', onsubmit: 'submit' };
 
   const lookup = (path, scope) =>
     path.trim().split('.').reduce((v, key) => (v == null ? undefined : v[key]), scope);
@@ -24,6 +28,16 @@
     el._types.add(type);
     el.addEventListener(type, e => el._on?.[type]?.(e));
   }
+
+  const made = {};
+  const pieces = name => (made[name] ??= parse(PARTS[name] ?? missing(name)));
+  const missing = name => { throw new Error(`No part named ${name}`); };
+  function parse(html) {
+    const t = document.createElement('template');
+    t.innerHTML = html;
+    return t.content;
+  }
+  const icon = (name, size) => parse(`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${size > 30 ? 1.3 : 1.6}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] ?? missing(name)}</svg>`);
 
   function build(node, scope, out) {
     if (node.nodeType === Node.TEXT_NODE) {
@@ -43,6 +57,14 @@
       items.forEach(item => node.childNodes.forEach(c => build(c, { ...scope, [as]: item }, out)));
       return;
     }
+    if (node.localName === 'sc-part') {
+      pieces(node.getAttribute('name')).childNodes.forEach(c => build(c, scope, out));
+      return;
+    }
+    if (node.localName === 'sc-icon') {
+      out.append(icon(fill(node.getAttribute('name'), scope), +node.getAttribute('size') || 24));
+      return;
+    }
 
     const el = document.createElementNS(node.namespaceURI, node.localName);
     el._on = {};
@@ -53,6 +75,7 @@
         el._on[eventFor(el, name)] = lookup(bound[1], scope);
       } else if (name === 'checked') el._checked = bound ? !!lookup(bound[1], scope) : true;
       else if (name === 'disabled') { if (!bound || lookup(bound[1], scope)) el.setAttribute(name, ''); }
+      else if (name === 'options') (lookup(bound[1], scope) || []).forEach(o => el.append(new Option(o.l, o.v)));
       else if (name === 'value' && el.localName !== 'option') el._value = String(fill(value, scope));
       else el.setAttribute(name, fill(value, scope));
     }
@@ -96,9 +119,9 @@
     setState(change) { Object.assign(this.state, change); this._render?.(); }
   };
 
-  window.startShop = Component => {
+  window.startShop = (Component, html) => {
     const root = document.getElementById('shop');
-    const template = document.getElementById('shop-template').content;
+    const template = html ? parse(html) : document.getElementById('shop-template').content;
     const shop = new Component({});
     shop._render = () => {
       const next = document.createElement('div');
